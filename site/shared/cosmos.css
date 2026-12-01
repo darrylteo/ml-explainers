@@ -125,10 +125,23 @@ tr.newrow td{background:rgba(110,231,255,.06)}
 [class*="mxt-"].mx-on,[class*="mxt-"]:focus-visible{background:rgba(110,231,255,.16);color:var(--accent);box-shadow:0 0 14px rgba(110,231,255,.25);outline:none}
 .mathtip{position:fixed;z-index:60;max-width:300px;padding:10px 12px;border-radius:12px;background:rgba(9,12,30,.97);border:1px solid rgba(110,231,255,.4);box-shadow:0 0 30px rgba(110,200,255,.22),0 16px 40px rgba(0,0,0,.6);color:var(--ink);font:400 13px/1.45 var(--sans);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .14s,transform .14s}
 .mathtip.show{opacity:1;transform:none}
-.mathtip b{display:block;color:var(--accent);font-weight:700;margin-bottom:3px}
-.mathtip span{display:block;color:#c9cfee}
-.mathtip em{display:block;margin-top:5px;font:600 11.5px var(--mono);font-style:normal;color:var(--pass)}
+.mathtip>b{display:block;color:var(--accent);font-weight:700;margin-bottom:3px}
+.mathtip>span{display:block;color:#c9cfee}
+.mathtip>em{display:block;margin-top:5px;font:600 11.5px var(--mono);font-style:normal;color:var(--pass)}
 @media (max-width:600px){.mcard .katex{font-size:1em}.mcard{padding:10px 10px 2px}}
+/* inline maths, calculation tooltips and text that points at the picture (shared/math.js) */
+.im .katex{font-size:1.08em}
+.mathtip .calc{margin:4px 0 2px;color:#fff;overflow-x:auto;overflow-y:hidden}
+.mathtip .calc .katex-display{margin:2px 0}
+.mathtip .calc .katex{font-size:1.06em}
+.mathtip>span .katex,.mathtip>b .katex{font-size:1.05em}
+[data-calc]{cursor:help;border-bottom:1px dotted rgba(110,231,255,.55)}
+[data-calc].mx-on,[data-calc]:focus-visible{color:var(--accent);outline:none}
+[data-link]{cursor:pointer;border-bottom:1px dashed rgba(255,196,107,.7);border-radius:3px}
+[data-link]:hover,[data-link]:focus-visible{background:rgba(255,196,107,.14);outline:none}
+td.hot,th.hot{background:rgba(255,196,107,.2)!important;box-shadow:inset 0 0 0 1px rgba(255,196,107,.6)}
+.flash{animation:flash 1.2s}
+@keyframes flash{0%,40%{box-shadow:0 0 0 3px rgba(255,196,107,.8)}100%{box-shadow:0 0 0 0 rgba(255,196,107,0)}}
 
 /* code panel (shared/code.js) */
 .code{padding:12px 14px 12px}

@@ -153,5 +153,25 @@ for (const [name, T] of Object.entries(ref.toys)) {
   check('K5 every day 0-1800', bad.length === 0, `${bad.length} days differ, first ${bad.slice(0, 5)}`);
 }
 
+// M6: the page's "why the direction matters" example crosses the BH line more than once: walking up (stop at the
+// first p over its line) rejects rank 1 only; BH's walk down stops at rank 4 and rejects ranks 1-4, as p.adjust does
+{
+  const p = MT.dir, d = S.decide(p, 'BH', .05), firstOver = d.ok.indexOf(false);
+  check('M6 direction data', same(p, ref.edges.bh_step_up), 'multitest.js dir differs from the R edge case');
+  check('M6 up stops at rank 2', firstOver === 1, `first over at rank ${firstOver + 1}`);
+  check('M6 down stops at rank 4', d.cut === 4 && same(d.reject, ref.edge_adjusted.bh_step_up.BH.map(v => v <= .05)), `cut ${d.cut}`);
+  check('M6 under and over alternate', same(d.ok, [true, false, true, true, false]), String(d.ok));
+}
+// S1: the dead salmon: the page's voxels, the count under 0.001 and what each correction leaves
+{
+  const SAL = require('../site/shared/salmon.js'), R = ref.salmon;
+  check('S1 salmon grid', SAL.cols * SAL.rows === R.m && SAL.p.length === R.m, 'voxel count');
+  check('S1 salmon lit at p < 0.001', SAL.p.filter(v => v < R.threshold).length === R.lit, `${SAL.p.filter(v => v < R.threshold).length} vs R ${R.lit}`);
+  check('S1 salmon min p', Math.min(...SAL.p) === R.min_p, 'smallest p-value');
+  for (const mt of ['bonferroni', 'holm', 'BH']) check(`S1 salmon ${mt}`, S.decide(SAL.p, mt, .05).count === R[mt], `${S.decide(SAL.p, mt, .05).count} vs R ${R[mt]}`);
+  check('S1 salmon Bonferroni line', Math.abs(S.line('bonferroni', R.m, .05, 1) - R.bonferroni_line) < 1e-20, 'alpha / m');
+  check('S1 salmon FWER', Math.abs(1 - (1 - .001) ** R.m - R.fwer_naive) < TOL, '1 - 0.999^m');
+}
+
 console.log(`week 12: ${passes} checks passed, ${fails} failed (R: ${ref.r_version})`);
 process.exit(fails ? 1 : 0);
