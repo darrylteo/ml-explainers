@@ -634,7 +634,7 @@ function renderCtrl() {
         return `<span class="ch${k === arr.length - 1 && !S.quiz ? ' now' : ''}${one ? ' one' : ''}">${cx(`$${f[0]}/${f[1]}$`, `Day ${o.t}`, T`\frac{n - d}{n} = \frac{${f[1]} - ${f[1] - f[0]}}{${f[1]}} = ${f3(f[0] / f[1])}`)}</span>`;
       });
       const shown = S.quiz ? (S.hk ? K.surv[HAND[S.hk - 1].i] : 1) : K.surv[HAND[S.hk].i];
-      h += `<div class="lbl">$\\hat{S}$ so far</div><div class="prod">${facs.length ? facs.join('<i>×</i>') : '<i>1</i>'}<i>=</i><b>${f3(shown)}</b></div>`;
+      h += `<div class="lbl">$\\hat{S}$ so far</div><div class="prod">${facs.length ? facs.join('<i>$\\times$</i>') : '<i>$1$</i>'}<i>$=$</i><b>${f3(shown)}</b></div>`;
     }
     if (S.quiz) {
       const q = QUIZ[S.quiz];

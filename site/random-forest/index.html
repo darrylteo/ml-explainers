@@ -109,10 +109,10 @@ a.btn{text-decoration:none;display:inline-block}
 .strip .thr-t{fill:var(--accent);font-weight:700}
 .sc-kids{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12.5px;margin:6px 0}
 .sc-kids>div{background:var(--surface-2);border-radius:8px;padding:6px 8px}
-.sc-kids .k{display:block;font:600 11px var(--mono);color:var(--muted);margin-bottom:2px}
-.sc-kids .g{display:block;font:500 11px var(--mono);color:var(--muted)}
+.sc-kids .k{display:block;font:600 12px var(--mono);color:var(--muted);margin-bottom:2px}
+.sc-kids .g{display:block;font:500 13px var(--mono);color:#c9cfee;margin-top:2px}
 .cp{color:var(--pass);font-weight:700} .cf{color:var(--fail);font-weight:700}
-.sc-calc{font:500 11px var(--mono);color:var(--muted);margin:6px 0 4px;overflow-wrap:anywhere}
+.sc-calc{font:500 14px var(--sans);color:#c9cfee;margin:8px 0 6px;overflow-x:auto;overflow-y:hidden}
 .sc-red{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}
 .sc-red b{font:700 18px var(--mono);color:var(--accent)}
 .redbar{height:7px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:4px}
@@ -127,7 +127,7 @@ a.btn{text-decoration:none;display:inline-block}
 .stats{display:flex;gap:10px;margin:6px 0 12px}
 .stat{flex:1;background:var(--surface-2);border-radius:10px;padding:8px 10px}
 .stat b{display:block;font:700 18px var(--mono)}
-.stat span{font-size:11.5px;color:var(--muted)}
+.stat>span{font-size:11.5px;color:var(--muted)}
 .inputs{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:6px 0 4px}
 .inputs label{display:flex;flex-direction:column;gap:3px;font:600 12.5px var(--sans)}
 .inputs label small{font-weight:400;color:var(--muted)}
@@ -171,6 +171,9 @@ a.btn{text-decoration:none;display:inline-block}
 #treeSvg .node.sel .box{stroke:var(--accent);stroke-width:3.2;stroke-dasharray:none;animation:none}
 @keyframes ants{to{stroke-dashoffset:-20}}
 #treeSvg .t1{font:500 11px var(--mono);fill:var(--muted)}
+#treeSvg .mi{font-family:KaTeX_Math;font-style:italic;font-weight:400;font-size:1.15em}
+#treeSvg .mo{font-family:KaTeX_Main;font-weight:400;font-size:1.1em}
+#treeSvg [data-calc]{cursor:help;border:0;text-decoration:underline dotted}
 #treeSvg .t2{font:700 12.5px var(--sans);fill:var(--ink)}
 #treeSvg .t3{font-weight:500;fill:var(--muted)}
 #treeSvg .tp{fill:var(--pass)} #treeSvg .tf{fill:var(--fail)}
@@ -181,9 +184,9 @@ a.btn{text-decoration:none;display:inline-block}
 .cap{font:600 13px var(--sans);background:var(--surface);border:1px solid var(--line);padding:6px 11px;border-radius:9px;box-shadow:var(--shadow)}
 .cap:empty{display:none}
 .log{display:flex;flex-wrap:wrap;gap:4px;font:600 12px var(--mono)}
-.log span{background:var(--surface);border:1px solid var(--accent);color:var(--accent);padding:3px 8px;border-radius:7px;animation:pop .25s ease-out}
-.log span.lp{border-color:var(--pass);color:var(--pass);background:var(--pass-soft)}
-.log span.lf{border-color:var(--fail);color:var(--fail);background:var(--fail-soft)}
+.log>span{background:var(--surface);border:1px solid var(--accent);color:var(--accent);padding:3px 8px;border-radius:7px;animation:pop .25s ease-out}
+.log>span.lp{border-color:var(--pass);color:var(--pass);background:var(--pass-soft)}
+.log>span.lf{border-color:var(--fail);color:var(--fail);background:var(--fail-soft)}
 .count{position:absolute;right:14px;top:12px;font:700 22px var(--mono);background:var(--surface);border:1px solid var(--line);padding:5px 12px;border-radius:10px;box-shadow:var(--shadow);pointer-events:none}
 .count small{font:500 11px var(--sans);color:var(--muted);margin-left:6px}
 .count:empty{display:none}
@@ -215,12 +218,12 @@ a.btn{text-decoration:none;display:inline-block}
 </header>
 
 <main class="layout">
-  <section class="card" id="tableCard">
+  <section class="card" id="tableCard" data-im>
     <div class="card-h"><h2>Training data</h2><span class="muted small">10 rows · 5 features · 1 response</span></div>
     <div class="tbl-wrap"><table id="tbl"></table></div>
   </section>
 
-  <section class="card" id="ctrl"></section>
+  <section class="card" id="ctrl" data-im></section>
 
   <section class="card stage">
     <div class="stage-h"><h2 id="stTitle"></h2><p id="stSub"></p></div>
@@ -241,7 +244,7 @@ a.btn{text-decoration:none;display:inline-block}
       </div>
       <svg id="treeSvg" class="hide"></svg>
       <canvas id="cv" class="hide"></canvas>
-      <div class="ov"><div class="cap" id="cap"></div><div class="log" id="log"></div></div>
+      <div class="ov" data-im><div class="cap" id="cap"></div><div class="log" id="log"></div></div>
       <div class="count" id="count"></div>
       <div class="verdict" id="verdict"></div>
     </div>
@@ -250,7 +253,7 @@ a.btn{text-decoration:none;display:inline-block}
 
 <script>window.MATH_TIPS = {
  "G": {
-  "name": "Gini impurity G",
+  "name": "Gini impurity $G$",
   "def": "The chance that two samples drawn at random from the node belong to different classes. 0 means the node is pure; 0.5 is a 50/50 mix of Pass and Fail."
  },
  "k": {
@@ -258,11 +261,11 @@ a.btn{text-decoration:none;display:inline-block}
   "def": "Runs over the classes of the response: Pass and Fail."
  },
  "pk": {
-  "name": "Class share pₖ",
-  "def": "Fraction of the node’s samples in class k, counting bootstrap duplicates. 4 Pass out of 10 gives p = 0.4."
+  "name": "Class share $p_k$",
+  "def": "Fraction of the node’s samples in class $k$, counting bootstrap duplicates. 4 Pass out of 10 gives $p_{\\text{Pass}} = 0.4$."
  },
  "dG": {
-  "name": "Reduction in error ΔG",
+  "name": "Reduction in error $\\Delta G$",
   "def": "How much the split lowers impurity: the parent’s Gini minus the size-weighted Gini of its two children. This is the number on each split card; bigger is better."
  },
  "Gp": {
@@ -270,37 +273,37 @@ a.btn{text-decoration:none;display:inline-block}
   "def": "Gini impurity of the leaf you are about to split."
  },
  "n": {
-  "name": "Node size n",
+  "name": "Node size $n$",
   "def": "Samples in the node being split, counting bootstrap duplicates."
  },
  "nL": {
-  "name": "Left size n_L",
-  "def": "Samples sent to the “yes” child (feature ≤ threshold)."
+  "name": "Left size $n_L$",
+  "def": "Samples sent to the “yes” child (feature $\\le$ threshold)."
  },
  "nR": {
-  "name": "Right size n_R",
-  "def": "Samples sent to the “no” child (feature > threshold)."
+  "name": "Right size $n_R$",
+  "def": "Samples sent to the “no” child (feature $>$ threshold)."
  },
  "GL": {
-  "name": "Left impurity G_L",
+  "name": "Left impurity $G_L$",
   "def": "Gini impurity of the “yes” child."
  },
  "GR": {
-  "name": "Right impurity G_R",
+  "name": "Right impurity $G_R$",
   "def": "Gini impurity of the “no” child."
  },
  "mtry": {
-  "name": "mtry",
+  "name": "Features per split $m_{\\text{try}}$",
   "def": "How many features are drawn at random as candidates at every split. Fewer candidates make the trees more different from each other.",
-  "val": "R randomForest default for classification: ⌊√p⌋ = 2"
+  "val": "R randomForest default for classification: $\\lfloor \\sqrt{p} \\rfloor = 2$"
  },
  "p": {
-  "name": "Number of features p",
+  "name": "Number of features $p$",
   "def": "Columns the trees can split on: Study, Sleep, Attend, Mock and Phone.",
-  "val": "p = 5"
+  "val": "$p = 5$"
  },
  "yhat": {
-  "name": "Prediction ŷ",
+  "name": "Prediction $\\hat{y}$",
   "def": "The forest’s answer for the new row."
  },
  "mode": {
@@ -308,31 +311,32 @@ a.btn{text-decoration:none;display:inline-block}
   "def": "The most common value. Every tree votes and the class with the most votes wins."
  },
  "h1": {
-  "name": "Tree 1’s vote h₁(x)",
-  "def": "The class of the leaf that row x lands in when dropped through Tree 1, the tree you built by hand."
+  "name": "Tree 1’s vote $h_1(x)$",
+  "def": "The class of the leaf that row $x$ lands in when dropped through Tree 1, the tree you built by hand."
  },
  "h2": {
-  "name": "Tree 2’s vote h₂(x)",
-  "def": "The class of the leaf that row x lands in when dropped through Tree 2, the first tree grown automatically."
+  "name": "Tree 2’s vote $h_2(x)$",
+  "def": "The class of the leaf that row $x$ lands in when dropped through Tree 2, the first tree grown automatically."
  },
  "hB": {
-  "name": "Last tree’s vote h_B(x)",
-  "def": "The class of the leaf that row x lands in when dropped through the last tree, tree number B."
+  "name": "Last tree’s vote $h_B(x)$",
+  "def": "The class of the leaf that row $x$ lands in when dropped through the last tree, tree number $B$."
  },
  "x": {
-  "name": "New row x",
+  "name": "New row $x$",
   "def": "The student you type in on the Predict step: values for the 5 features."
  },
  "B": {
-  "name": "Number of trees B",
+  "name": "Number of trees $B$",
   "def": "How many trees vote.",
-  "val": "ntree = 500 (R default)"
+  "val": "$B = 500$ (ntree, the R default)"
  }
 };</script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="../shared/math.js"></script>
 <script src="../shared/sound.js"></script>
 <script src="../shared/fx.js"></script>
+<script src="../shared/mathtext.js"></script>
 <script>
 (() => {
 'use strict';
@@ -343,6 +347,13 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const fmtT = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
 const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const f3 = v => v.toFixed(3);                           // Gini and its reductions: always 3 decimals
+// a number whose hover shows how it is made (math.js); tex is the arithmetic, note an optional sentence
+const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const calc = (shown, title, tex, note) => `<span data-title="${attr(title)}" data-calc="${attr(tex)}"${note ? ` data-note="${attr(note)}"` : ''}>${shown}</span>`;
+const typeset = el => { if (window.MathTips) MathTips.render(el); };
+// Gini of a node with a Pass and b Fail, as the arithmetic that makes it
+const giniTex = (a, b) => { const n = a + b; return n ? `1 - \\left(\\tfrac{${a}}{${n}}\\right)^2 - \\left(\\tfrac{${b}}{${n}}\\right)^2 = ${f3(1 - (a / n) ** 2 - (b / n) ** 2)}` : '0'; };
 
 /* ---------------- data ---------------- */
 const FEATS = [
@@ -509,7 +520,7 @@ function renderTable(flashRow = -1) {
     if (i === flashRow) cls.push('flash');
     h += `<tr class="${cls.join(' ')}"><td class="idx">${i + 1}</td>` + X[i].map(v => `<td>${v}</td>`).join('') +
       `<td><span class="pill ${Y[i] ? 'fail' : 'pass'}">${CLS[Y[i]]}</span></td>`;
-    if (S.boot) h += `<td class="bag">${bag[i] ? '×' + bag[i] : (S.bootDone ? '<span class="oobtag">OOB</span>' : '')}</td>`;
+    if (S.boot) h += `<td class="bag">${bag[i] ? bagCell(i, bag[i]) : (S.bootDone ? '<span class="oobtag">OOB</span>' : '')}</td>`;
     h += '</tr>';
   }
   if (S.newRow) {
@@ -518,6 +529,13 @@ function renderTable(flashRow = -1) {
       (S.boot ? '<td></td>' : '') + '</tr>';
   }
   $('#tbl').innerHTML = h + '</tbody>';
+  typeset($('#tbl'));
+}
+// how often row i was drawn into Tree 1's bootstrap sample, and at which draws
+function bagCell(i, m) {
+  const at = S.boot.map((d, k) => d === i ? k + 1 : 0).filter(Boolean);
+  return calc(`$\\times ${m}$`, `Row ${i + 1}: in Tree 1’s sample ${m} time${m > 1 ? 's' : ''}`, `${m} \\text{ of the } ${S.boot.length} \\text{ draws}`,
+    `At draw${at.length > 1 ? 's' : ''} ${at.join(', ')}. Each draw picks any of the 10 rows with chance $\\tfrac{1}{10}$.`);
 }
 
 /* ---------------- control panel ---------------- */
@@ -531,7 +549,7 @@ function renderCtrl() {
   } else if (st === 'boot') {
     const bag = mult(S.boot);
     const oob = bag.map((m, i) => m ? null : '#' + (i + 1)).filter(Boolean);
-    const dup = bag.map((m, i) => m > 1 ? `#${i + 1} ×${m}` : null).filter(Boolean);
+    const dup = bag.map((m, i) => m > 1 ? `#${i + 1} ${bagCell(i, m)}` : null).filter(Boolean);
     h = `<div class="kicker">Step 1 · Bootstrap</div>
       <h3>${S.bootDone ? 'Tree 1’s sample is ready' : 'Drawing 10 rows with replacement…'}</h3>
       <div class="draws">${S.boot.map(i => `<span class="d ${Y[i] ? 'fail' : 'pass'}">#${i + 1}</span>`).join('')}${S.bootDone ? '' : '<span class="d ghost">…</span>'}</div>`;
@@ -546,7 +564,7 @@ function renderCtrl() {
       <p>Every new tree gets a <b>fresh bootstrap sample</b> and <b>fresh random feature pairs</b> at each split, so the trees end up different from each other.</p>`;
     if (S.forestDone) {
       const fs = forestStats();
-      h += `<div class="stats"><div class="stat"><b>${NTREES}</b><span>trees</span></div><div class="stat"><b>${fs.dep.toFixed(1)}</b><span>avg depth</span></div><div class="stat"><b>${fs.lv.toFixed(1)}</b><span>avg leaves</span></div></div>
+      h += `<div class="stats"><div class="stat"><b>${calc(NTREES, 'Trees in the forest', 'B = 500', 'ntree, the randomForest default.')}</b><span>trees</span></div><div class="stat"><b>${calc(fs.dep.toFixed(1), 'Average depth', `\\frac{${fs.depSum}}{${NTREES}} = ${fs.dep.toFixed(2)}`, 'The deepest leaf of each tree, summed over all 500 trees.')}</b><span>avg depth</span></div><div class="stat"><b>${calc(fs.lv.toFixed(1), 'Average leaves', `\\frac{${fs.lvSum}}{${NTREES}} = ${fs.lv.toFixed(2)}`, 'Leaves of each tree, summed over all 500 trees.')}</b><span>avg leaves</span></div></div>
         ${importanceHtml(fs)}
         <p>Without the randomness, every tree would make the same choice at the root. The variety is what makes the vote useful.</p>
         <button class="btn primary" data-act="topredict">Predict a new student →</button>`;
@@ -564,12 +582,13 @@ function renderCtrl() {
       h += `<div class="result">
         <div class="r-row"><span>Your Tree 1 voted</span><span class="${v.t1 ? 'cf' : 'cp'}">${CLS[v.t1]}</span></div>
         <div class="votebar"><i class="p" style="width:${pct}%"></i><i class="f" style="width:${100 - pct}%"></i></div>
-        <div class="r-row"><span class="cp">${v.votes[0]} Pass</span><span class="cf">${v.votes[1]} Fail</span></div>
-        <div class="r-final">Mode → <span class="${v.win ? 'cf' : 'cp'}">${CLS[v.win]}</span><small>${v.tie ? 'Exact tie, broken at random.' : `${Math.max(...v.votes)} of ${tot} trees agree (${(Math.max(...v.votes) / tot * 100).toFixed(0)}%).`}</small></div>
+        <div class="r-row"><span class="cp">${calc(v.votes[0], 'Trees voting Pass', `${v.votes[0]} + ${v.votes[1]} = ${tot}`, 'Pass votes plus Fail votes: every tree votes once.')} Pass</span><span class="cf">${calc(v.votes[1], 'Trees voting Fail', `${tot} - ${v.votes[0]} = ${v.votes[1]}`)} Fail</span></div>
+        <div class="r-final">Mode → <span class="${v.win ? 'cf' : 'cp'}">${CLS[v.win]}</span><small>${v.tie ? 'Exact tie, broken at random.' : `${Math.max(...v.votes)} of ${tot} trees agree (${calc((Math.max(...v.votes) / tot * 100).toFixed(0) + '%', 'Share of the vote', `\\frac{${Math.max(...v.votes)}}{${tot}} = ${(Math.max(...v.votes) / tot * 100).toFixed(1)}\\%`)}).`}</small></div>
       </div>`;
     }
   }
   $('#ctrl').innerHTML = h;
+  typeset($('#ctrl'));
 }
 
 // Shown on the forest step and kept on the predict step, so learners can see which inputs the forest leans on.
@@ -577,10 +596,13 @@ function importanceHtml(fs) {
   const mi = Math.max(...fs.imp) || 1, mr = Math.max(...fs.rf) || 1;
   const order = [0, 1, 2, 3, 4].sort((a, b) => fs.imp[b] - fs.imp[a]);
   return `<div class="lbl">Variable importance · mean decrease in Gini</div>
-    <div class="fbars">${order.map(i => `<div class="fbar"><span>${FEATS[i].name}</span><div><i style="width:${fs.imp[i] / mi * 100}%"></i></div><b>${fs.imp[i].toFixed(2)}</b></div>`).join('')}</div>
-    <p class="small muted">What randomForest's <code>importance()</code> reports: each split adds n × ΔGini for its feature (n counts bootstrap duplicates), summed per tree and averaged over the ${NTREES} trees. A bigger bar means more of the forest's splits rely on that feature, so changing it is more likely to swing the vote, although for any single student it might not.</p>
+    <div class="fbars">${order.map(i => `<div class="fbar"><span>${FEATS[i].name}</span><div><i style="width:${fs.imp[i] / mi * 100}%"></i></div><b>${calc(fs.imp[i].toFixed(2), `${FEATS[i].name}: mean decrease in Gini`,
+      `\\frac{1}{${NTREES}} \\sum_{\\text{splits on ${FEATS[i].name}}} n\\,\\Delta G = \\frac{${fs.impSum[i].toFixed(1)}}{${NTREES}} = ${fs.imp[i].toFixed(2)}`,
+      `${fs.nSplits[i]} splits on ${FEATS[i].name} across the forest.`)}</b></div>`).join('')}</div>
+    <p class="small muted">What randomForest's <code>importance()</code> reports: each split adds $n \\times \\Delta G$ for its feature ($n$ counts bootstrap duplicates), summed per tree and averaged over the ${NTREES} trees. A bigger bar means more of the forest's splits rely on that feature, so changing it is more likely to swing the vote, although for any single student it might not.</p>
     <div class="lbl">Feature chosen for the first (root) split</div>
-    <div class="fbars">${fs.rf.map((v, i) => `<div class="fbar"><span>${i < 5 ? FEATS[i].name : 'no split'}</span><div><i style="width:${v / mr * 100}%"></i></div><b>${v}</b></div>`).join('')}</div>`;
+    <div class="fbars">${fs.rf.map((v, i) => `<div class="fbar"><span>${i < 5 ? FEATS[i].name : 'no split'}</span><div><i style="width:${v / mr * 100}%"></i></div><b>${calc(v, i < 5 ? `Root split on ${FEATS[i].name}` : 'Trees with no split',
+      `\\frac{${v}}{${NTREES}} = ${(v / NTREES * 100).toFixed(1)}\\% \\text{ of trees}`, i < 5 ? `Each root sees 2 random features, so ${FEATS[i].name} is on offer at about 40% of roots.` : 'The bootstrap sample was all one class.')}</b></div>`).join('')}</div>`;
 }
 function ctrlGrow() {
   const nodes = allNodes(S.root), open = nodes.filter(isOpen).length, n = S.selected;
@@ -602,13 +624,13 @@ function ctrlGrow() {
 }
 function nodeInfo(n) {
   const c = `${n.c[0]} Pass / ${n.c[1]} Fail`;
-  if (n.left) return `<div class="info">This node splits on <b>${FEATS[n.f].name} ≤ ${fmtT(n.thr)}</b> (${c}, Gini ${n.g.toFixed(3)}). That split cut Gini by <b>${n.red.toFixed(3)}</b>.</div>`;
+  if (n.left) return `<div class="info">This node splits on <b>${FEATS[n.f].name} $\\le ${fmtT(n.thr)}$</b> (${c}, Gini ${calc(f3(n.g), 'Gini of this node', giniTex(n.c[0], n.c[1]))}). That split cut Gini by <b>${calc(f3(n.red), 'Reduction in error', redTex(n))}</b>.</div>`;
   return `<div class="info">Leaf with ${c}. ${n.pure ? 'It is pure, so there is nothing left to split.' : 'You stopped splitting here.'} It predicts <b class="${n.pred ? 'cf' : 'cp'}">${CLS[n.pred]}</b>.</div>`;
 }
 function splitChooser(n) {
   if (!n.feats) { n.feats = pickFeats(); n.splits = n.feats.map(f => bestSplit(n.idx, f)); }
   const valid = n.splits.filter(Boolean);
-  let h = `<div class="nodehead">Selected leaf: <b>${n.idx.length}</b> samples · <span class="cp">${n.c[0]} Pass</span> / <span class="cf">${n.c[1]} Fail</span> · Gini <b>${n.g.toFixed(3)}</b></div>
+  let h = `<div class="nodehead">Selected leaf: <b>${n.idx.length}</b> samples · <span class="cp">${n.c[0]} Pass</span> / <span class="cf">${n.c[1]} Fail</span> · Gini <b>${calc(f3(n.g), 'Gini of this leaf', giniTex(n.c[0], n.c[1]))}</b></div>
     <div class="lbl">Features drawn at random for this split (2 of 5)</div>
     <div class="chips">${FEATS.map((f, i) => `<span class="chip ${n.feats.includes(i) ? 'on' : ''}">${f.name}</span>`).join('')}</div>`;
   if (!valid.length) {
@@ -625,17 +647,27 @@ function splitCard(n, f, s, other) {
   const best = other && s.red > other.red + 1e-9;
   const t = fmtT(s.thr), tot = n.idx.length;
   return `<button class="scard" data-act="split" data-f="${f}">
-    <div class="sc-head"><span class="sc-name">${F.name}</span><span class="sc-rule">≤ ${t}</span>${best ? '<span class="tag">bigger drop</span>' : ''}</div>
+    <div class="sc-head"><span class="sc-name">${F.name}</span><span class="sc-rule">$\\le ${t}$</span>${best ? '<span class="tag">bigger drop</span>' : ''}</div>
     ${strip(n, f, s.thr)}
     <div class="sc-kids">
-      <div><span class="k">yes · ≤ ${t}</span><span class="cp">${s.cl[0]}P</span> <span class="cf">${s.cl[1]}F</span><span class="g">Gini ${s.gl.toFixed(3)}</span></div>
-      <div><span class="k">no · &gt; ${t}</span><span class="cp">${s.cr[0]}P</span> <span class="cf">${s.cr[1]}F</span><span class="g">Gini ${s.gr.toFixed(3)}</span></div>
+      <div><span class="k">yes · $\\le ${t}$</span><span class="cp">${s.cl[0]}P</span> <span class="cf">${s.cl[1]}F</span><span class="g">${calc(`$G_L = ${f3(s.gl)}$`, `Gini of the yes child (${s.L.length} samples)`, `G_L = ${giniTex(s.cl[0], s.cl[1])}`)}</span></div>
+      <div><span class="k">no · $> ${t}$</span><span class="cp">${s.cr[0]}P</span> <span class="cf">${s.cr[1]}F</span><span class="g">${calc(`$G_R = ${f3(s.gr)}$`, `Gini of the no child (${s.R.length} samples)`, `G_R = ${giniTex(s.cr[0], s.cr[1])}`)}</span></div>
     </div>
-    <div class="sc-calc">${n.g.toFixed(3)} − (${s.L.length}×${s.gl.toFixed(3)} + ${s.R.length}×${s.gr.toFixed(3)}) / ${tot}</div>
-    <div class="sc-red"><span>Reduction in error (ΔGini)</span><b>${s.red.toFixed(3)}</b></div>
+    <div class="sc-calc">$\\displaystyle ${f3(n.g)} - \\frac{${s.L.length}}{${tot}} \\times ${f3(s.gl)} - \\frac{${s.R.length}}{${tot}} \\times ${f3(s.gr)}$</div>
+    <div class="sc-red"><span>Reduction in error $\\Delta G$</span><b>${calc(f3(s.red), `Splitting on ${F.name} $\\le ${t}$`, splitTex(n, s))}</b></div>
     <div class="redbar"><i style="width:${n.g ? s.red / n.g * 100 : 0}%"></i></div>
     <div class="sc-cta">Split on ${F.name} →</div>
   </button>`;
+}
+// ΔG = G_parent − (n_L/n) G_L − (n_R/n) G_R, with this split's numbers
+function splitTex(n, s) {
+  const tot = n.idx.length;
+  return `\\begin{aligned} \\Delta G &= ${f3(n.g)} - \\tfrac{${s.L.length}}{${tot}} \\times ${f3(s.gl)} - \\tfrac{${s.R.length}}{${tot}} \\times ${f3(s.gr)} \\\\ &= ${f3(s.red)} \\end{aligned}`;
+}
+// the same for a node already split
+function redTex(n) {
+  const tot = n.idx.length, a = n.left, b = n.right;
+  return `\\begin{aligned} \\Delta G &= ${f3(n.g)} - \\tfrac{${a.idx.length}}{${tot}} \\times ${f3(a.g)} - \\tfrac{${b.idx.length}}{${tot}} \\times ${f3(b.g)} \\\\ &= ${f3(n.red)} \\end{aligned}`;
 }
 function strip(n, f, thr) {
   const F = FEATS[f], W = 300, H = 62, x0 = 14, x1 = W - 14, ax = 44;
@@ -700,7 +732,7 @@ function renderSvg() {
   for (const n of nodes) {
     if (n.left) {
       const py = n.cy + NH / 2, ry = py + 18;
-      const txt = `${FEATS[n.f].name} ≤ ${fmtT(n.thr)}`, rw = txt.length * 7.3 + 20;
+      const txt = `${FEATS[n.f].name} <tspan class="mo">&le;</tspan> ${fmtT(n.thr)}`, rw = (FEATS[n.f].name.length + fmtT(n.thr).length + 3) * 7.3 + 20;
       for (const [c, lab] of [[n.left, 'yes'], [n.right, 'no']]) {
         const x1 = n.cx, y1 = ry + 12, x2 = c.cx, y2 = c.cy - NH / 2, my = (y1 + y2) / 2;
         E += `<path class="edge" d="M${x1} ${y1}C${x1} ${my} ${x2} ${my} ${x2} ${y2}" opacity="${c.alpha}"/>
@@ -716,7 +748,7 @@ function renderSvg() {
       : `<tspan class="tp">${n.c[0]} Pass</tspan><tspan class="t3"> · </tspan><tspan class="tf">${n.c[1]} Fail</tspan>`;
     Nd += `<g class="${cls}" data-id="${n.id}" transform="translate(${n.cx - NW / 2} ${n.cy - NH / 2})" opacity="${n.alpha}">
       <rect class="box" width="${NW}" height="${NH}" rx="12"/>
-      <text class="t1" x="12" y="19">n=${tot}</text><text class="t1" x="${NW - 12}" y="19" text-anchor="end">Gini ${n.g.toFixed(3)}</text>
+      <text class="t1" x="12" y="19"><tspan class="mi">n</tspan> = ${tot}</text><text class="t1" x="${NW - 12}" y="19" text-anchor="end" data-title="Gini of this node" data-calc="${attr('G = ' + giniTex(n.c[0], n.c[1]))}"><tspan class="mi">G</tspan> = ${f3(n.g)}</text>
       <rect class="bar-f" x="12" y="27" width="${NW - 24}" height="8" rx="2"/>
       <rect class="bar-p" x="12" y="27" width="${(NW - 24) * n.c[0] / tot}" height="8" rx="2"/>
       <text class="t2" x="12" y="52">${line}</text>
@@ -784,6 +816,7 @@ function plant() {
 
 /* ---------------- canvas forest ---------------- */
 const cv = $('#cv'), ctx = cv.getContext('2d');
+MathText.load();
 let CW = 0, CH = 0, DPR = 1;
 const CELLW = 1, CELLH = .78, COLS = 25, ROWS = 20;
 const POS = (() => {
@@ -882,11 +915,11 @@ function drawTree(tr, c, C) {
       rr(x - bw / 2, y - bh / 2, bw, bh, 9); ctx.fillStyle = C.surf; ctx.fill();
       if (leaf) { ctx.fillStyle = n.pred ? C.failS : C.passS; ctx.fill(); }
       ctx.strokeStyle = hot ? C.acc : leaf ? (n.pred ? C.fail : C.pass) : C.lineS; ctx.lineWidth = hot ? 3 : 1.3; ctx.stroke();
-      ctx.font = `700 ${fs}px ${leaf ? "'Space Grotesk', sans-serif" : "'JetBrains Mono', monospace"}`;
-      ctx.fillStyle = leaf ? (n.pred ? C.fail : C.pass) : C.ink;
-      ctx.fillText(leaf ? CLS[n.pred] : `${FEATS[n.f].name} ≤ ${fmtT(n.thr)}`, x, y - fs * .45);
-      ctx.font = `500 ${fs * .8}px 'JetBrains Mono', monospace`; ctx.fillStyle = C.muted;
-      ctx.fillText(`n=${n.idx.length} · ${n.c[0]}P/${n.c[1]}F`, x, y + fs * .75);
+      MathText.draw(ctx, leaf ? CLS[n.pred] : `${FEATS[n.f].name} $\\le ${fmtT(n.thr)}$`, x, y - fs * .45,
+        { size: fs, align: 'center', color: leaf ? (n.pred ? C.fail : C.pass) : C.ink, base: `700 ${fs}px ${leaf ? "'Space Grotesk', sans-serif" : "'JetBrains Mono', monospace"}` });
+      MathText.draw(ctx, `$n = ${n.idx.length}$ · ${n.c[0]}P/${n.c[1]}F`, x, y + fs * .75,
+        { size: fs * .8, align: 'center', color: C.muted, base: `500 ${fs * .8}px 'JetBrains Mono', monospace` });
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     }
   }
   ctx.globalAlpha = 1;
@@ -921,6 +954,36 @@ function drawBins(bg, C) {
     ctx.fillText(`${S.votes[c]}${tot ? ` · ${(S.votes[c] / tot * 100).toFixed(0)}%` : ''}`, b.x + b.w + 4, b.y - 9);
   });
   ctx.globalAlpha = 1;
+}
+
+// canvas hovers: each tree says what it voted and why; each bin shows its share of the vote
+let HT = null;
+function hoverRegions(V, bg) {
+  if (!HT) { if (!window.MathTips) return; HT = MathTips.hits(cv); }
+  HT.clear();
+  // while the camera flies the picture moves under a still pointer: drop the tooltip rather than show a stale one
+  if (S.busy) { if (HT.hovered) cv.dispatchEvent(new MouseEvent('mouseleave')); return; }
+  const top = S.binsK > .5 ? bg.top : CH;
+  HT.rect('trees', 0, 0, CW, top, treeHTML, (mx, my) => {
+    for (let i = 0; i < S.trees.length; i++) {
+      if (!S.trees[i].appear) continue;
+      const c = cellScreen(i, V); if (mx >= c.sx && mx <= c.sx + c.sw && my >= c.sy && my <= c.sy + c.sh) return i;
+    }
+    return null;
+  });
+  if (S.binsK > .5) bg.bins.forEach((b, c) => HT.rect('bin' + c, b.x - 6, b.y - 30, b.w + 12, b.h + 36, () => {
+    const tot = S.votes[0] + S.votes[1];
+    return MathTips.calcHTML(`${CLS[c]} votes`, tot ? `\\frac{${S.votes[c]}}{${tot}} = ${(S.votes[c] / tot * 100).toFixed(1)}\\%` : '0',
+      tot < NTREES ? `${tot} of ${NTREES} trees have voted so far.` : `All ${NTREES} trees have voted; the class with more votes is the forest’s answer.`);
+  }));
+}
+function treeHTML(i) {
+  const tr = S.trees[i], name = i === 0 ? 'Tree 1 (yours)' : `Tree ${i + 1}`;
+  if (tr.vote != null && tr.path) {
+    const steps = tr.path.slice(0, -1).map(n => `\\text{${FEATS[n.f].name}} = ${S.newRow[n.f]} ${S.newRow[n.f] <= n.thr ? '\\le' : '>'} ${fmtT(n.thr)}`);
+    return MathTips.calcHTML(`${name} votes ${CLS[tr.vote]}`, steps.length ? `\\begin{gathered} ${steps.join(' \\\\ ')} \\end{gathered}` : '', `The leaf it lands in holds ${tr.path[tr.path.length - 1].c[0]} Pass and ${tr.path[tr.path.length - 1].c[1]} Fail samples.`);
+  }
+  return MathTips.calcHTML(name, '', `Depth ${tr.maxD}, ${tr.nLeaves} leaves. ${tr.left ? `The root splits on ${FEATS[tr.f].name} $\\le ${fmtT(tr.thr)}$, cutting Gini by ${f3(tr.red)}.` : 'Its bootstrap sample was all one class, so it is a single leaf.'}`);
 }
 
 /* ---------------- sound: shared engine in ../shared/sound.js ---------------- */
@@ -995,6 +1058,7 @@ function draw() {
   ctx.restore();
 
   drawBins(bg, C);
+  hoverRegions(V, bg);
   S.balls.forEach((b, i) => { const st = states[i]; if (st && (st.ph === 'fly' || st.ph === 'land')) drawBall(ballXY(b, st, V, bg), b.cls, C, b); });
 
   // decision log for tree 1
@@ -1005,10 +1069,10 @@ function draw() {
       let h = '';
       for (let q = 0; q < p.length - 1 && q < tr.prog - 1; q++) {
         const n = p[q], v = S.newRow[n.f], yes = v <= n.thr;
-        h += `<span>${FEATS[n.f].name} = ${v} ${yes ? '≤' : '>'} ${fmtT(n.thr)} → ${yes ? 'yes' : 'no'}</span>`;
+        h += `<span>${FEATS[n.f].name} $= ${v} ${yes ? '\\le' : '>'} ${fmtT(n.thr)}$ → ${yes ? 'yes' : 'no'}</span>`;
       }
       if (tr.prog >= p.length) { const lf = p[p.length - 1]; h += `<span class="${lf.pred ? 'lf' : 'lp'}">leaf → ${CLS[lf.pred]}</span>`; }
-      $('#log').innerHTML = h;
+      $('#log').innerHTML = h; typeset($('#log'));
     }
   }
   if (S.stage === 'predict' && S.balls.length) {
@@ -1020,12 +1084,12 @@ function setCount(h) { const el = $('#count'); if (el.innerHTML !== h) el.innerH
 function caption(t) { $('#cap').textContent = t; }
 
 function forestStats() {
-  const rf = [0, 0, 0, 0, 0, 0], imp = [0, 0, 0, 0, 0]; let dep = 0, lv = 0;
+  const rf = [0, 0, 0, 0, 0, 0], imp = [0, 0, 0, 0, 0], ns = [0, 0, 0, 0, 0]; let dep = 0, lv = 0;
   S.trees.forEach(t => {
     rf[t.left ? t.f : 5]++; dep += t.maxD; lv += t.nLeaves;
-    walk(t, n => { if (n.left) imp[n.f] += n.idx.length * n.red; });   // R: MeanDecreaseGini
+    walk(t, n => { if (n.left) { imp[n.f] += n.idx.length * n.red; ns[n.f]++; } });   // R: MeanDecreaseGini
   });
-  return { rf, imp: imp.map(v => v / S.trees.length), dep: dep / S.trees.length, lv: lv / S.trees.length };
+  return { rf, imp: imp.map(v => v / S.trees.length), impSum: imp, nSplits: ns, dep: dep / S.trees.length, lv: lv / S.trees.length, depSum: dep, lvSum: lv };
 }
 
 async function runForest() {

@@ -4,8 +4,8 @@
 // Ignored: code panels (Code.mount), comments, data-plain fallbacks, and the separators · → ✓ ✕ ■ ↑ ↓.
 import fs from 'node:fs';
 
-// the Week 12 pages; the older explainers predate this rule (run `node tests/mathfont.mjs pca` to audit one)
-const PAGES = process.argv.length > 2 ? process.argv.slice(2) : ['multiple-testing', 'kaplan-meier'];
+// every explainer (run `node tests/mathfont.mjs pca` to audit one page)
+const PAGES = process.argv.length > 2 ? process.argv.slice(2) : ['random-forest', 'xgboost', 'hierarchical-clustering', 'pca', 'eigenvectors', 'multiple-testing', 'kaplan-meier'];
 const GLYPH = /[α-ωΑ-Ω≤≥≠≈×−±∑∏√∞ⱼ₀-₉₍₎⁰-⁹⁻Ŝŝ]/g;
 let fails = 0, checked = 0;
 for (const p of PAGES) {
@@ -21,6 +21,7 @@ for (const p of PAGES) {
     if (s.includes('/*')) { inBlock = true; s = s.slice(0, s.indexOf('/*')); }
     s = s.replace(/(^|[^:\\])\/\/.*$/, '$1')                 // line comments (not URLs)
       .replace(/data-(plain|tex|calc|title|note)="[^"]*"/g, '')
+      .replace(/\$\{/g, '{')                                  // a JS template's ${…} is not maths
       .replace(/\$[^$\n]*?\$/g, '');                          // inline maths
     checked++;
     const hits = s.match(GLYPH);

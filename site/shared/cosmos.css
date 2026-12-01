@@ -131,6 +131,10 @@ tr.newrow td{background:rgba(110,231,255,.06)}
 @media (max-width:600px){.mcard .katex{font-size:1em}.mcard{padding:10px 10px 2px}}
 /* inline maths, calculation tooltips and text that points at the picture (shared/math.js) */
 .im .katex{font-size:1.08em}
+/* an uppercase label must not turn m into M; position keeps KaTeX's hidden (absolute) MathML inside a scrolling
+   table instead of widening the page on a phone */
+.katex{text-transform:none;letter-spacing:normal;position:relative}
+.mathtip:has(.calc){max-width:min(440px,calc(100vw - 20px))}   /* a worked calculation gets room for its formula */
 .mathtip .calc{margin:4px 0 2px;color:#fff;overflow-x:auto;overflow-y:hidden}
 .mathtip .calc .katex-display{margin:2px 0}
 .mathtip .calc .katex{font-size:1.06em}

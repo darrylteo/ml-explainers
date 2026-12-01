@@ -5,13 +5,14 @@
  *   MathText.width(ctx, str, opts)
  *
  * Inside $…$: single letters and Greek are italic (KaTeX_Math), numbers and words upright (KaTeX_Main),
- * _x / _{…} subscripts, ^x / ^{…} superscripts, \hat{S}, \alpha \le \ge \cdot \times \pm \ell \ldots \, and \text{…}.
+ * _x / _{…} subscripts, ^x / ^{…} superscripts, \hat{S}, Greek (\alpha … \phi, \Delta, \Sigma), \le \ge \cdot \times \pm \ell \ldots \, and \text{…}.
  * Relations and operators get TeX's spacing. Outside $…$ the text uses opts.base. y is the vertical middle.
  * The KaTeX stylesheet declares the fonts; MathText.load() asks the browser to fetch them.
  */
 (function (root) {
   'use strict';
-  const CMD = { alpha: 'α', beta: 'β', mu: 'μ', sigma: 'σ', le: '≤', ge: '≥', leq: '≤', geq: '≥', cdot: '·', times: '×', pm: '±',
+  const CMD = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', eta: 'η', theta: 'θ', lambda: 'λ', mu: 'μ', sigma: 'σ', phi: 'φ', varphi: 'φ',
+    Delta: 'Δ', Sigma: 'Σ', le: '≤', ge: '≥', leq: '≤', geq: '≥', cdot: '·', times: '×', pm: '±',
     ell: 'ℓ', ldots: '…', approx: '≈', ne: '≠', to: '→', infty: '∞', prod: '∏', sum: 'Σ', lt: '<', gt: '>', min: 'min', max: 'max', log: 'log', exp: 'exp' };
   const REL = '=<>≤≥≈≠→', OP = '+−×·±/';
   const FONT_IT = s => `italic ${s}px KaTeX_Math`, FONT_RM = s => `${s}px KaTeX_Main`;

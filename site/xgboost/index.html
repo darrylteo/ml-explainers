@@ -59,7 +59,7 @@ tr.flash td{animation:flash .34s ease-out}
 tr.outlier td.idx{color:var(--neg);font-weight:700}
 .otag{display:inline-block;margin-left:3px;font:700 9.5px var(--sans);color:#fff;background:var(--neg);border-radius:5px;padding:0 4px;vertical-align:1px}
 tr.newrow td{background:var(--surface-2);border-top:2px dashed var(--line-strong);font-weight:700}
-.tnote{font-size:12px;color:var(--muted);margin:8px 2px 0;line-height:1.45}
+.tnote{font-size:13px;color:var(--muted);margin:8px 2px 0;line-height:1.5}
 
 .kicker{font:700 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
 #ctrl h3{margin:0 0 6px;font-size:18px;letter-spacing:-.01em}
@@ -96,10 +96,10 @@ a.btn{text-decoration:none;display:inline-block}
 .strip .zone{fill:var(--accent-soft)}
 .strip .tick{font:10px var(--mono);fill:var(--muted)}
 .strip .thr-t{fill:var(--accent);font-weight:700}
-.sc-kids{display:grid;grid-template-columns:1fr 1fr;gap:6px;font:500 11.5px var(--mono);margin:4px 0}
-.sc-kids>div{background:var(--surface-2);border-radius:8px;padding:5px 8px;line-height:1.45}
-.sc-kids .k{display:block;font:600 11px var(--sans);color:var(--muted)}
-.sc-calc{font:500 10.5px var(--mono);color:var(--muted);margin:4px 0 4px;overflow-wrap:anywhere}
+.sc-kids{display:grid;grid-template-columns:1fr 1fr;gap:6px;font:500 13px var(--sans);margin:4px 0}
+.sc-kids>div{background:var(--surface-2);border-radius:8px;padding:5px 8px;line-height:1.55}
+.sc-kids .k{display:block;font:600 12px var(--sans);color:var(--muted)}
+.sc-calc{font:500 14px var(--sans);color:#c9cfee;margin:6px 0 4px;overflow-x:auto;overflow-y:hidden}
 .redbar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .redbar i{display:block;height:100%;background:var(--accent);border-radius:9px}
 .info{font-size:13.5px;line-height:1.5;padding:10px 12px;border-radius:10px;background:var(--surface-2);margin-bottom:10px}
@@ -108,12 +108,12 @@ a.btn{text-decoration:none;display:inline-block}
 .stats{display:flex;gap:8px;margin:6px 0 12px;flex-wrap:wrap}
 .stat{flex:1;min-width:90px;background:var(--surface-2);border-radius:10px;padding:8px 10px}
 .stat b{display:block;font:700 17px var(--mono)}
-.stat span{font-size:11.5px;color:var(--muted)}
+.stat>span{font-size:11.5px;color:var(--muted)}
 .cmp{display:grid;gap:6px;margin:6px 0 12px}
 .cmp div{display:grid;grid-template-columns:1fr auto;gap:8px;font-size:13.5px;padding:7px 10px;border-radius:9px;background:var(--surface-2)}
 .cmp b{font-family:var(--mono)}
 .cmp .hi{background:var(--accent-soft)}
-.params{font:500 11.5px var(--mono);color:var(--muted);line-height:1.6;background:var(--surface-2);border-radius:10px;padding:8px 10px;margin:0 0 12px}
+.params{font:500 12px var(--mono);color:var(--muted);line-height:1.7;background:var(--surface-2);border-radius:10px;padding:8px 10px;margin:0 0 12px}
 .params b{color:var(--ink)}
 .inputs{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:6px 0 4px}
 .inputs label{display:flex;flex-direction:column;gap:3px;font:600 12.5px var(--sans)}
@@ -160,6 +160,9 @@ a.btn{text-decoration:none;display:inline-block}
 #treeSvg .node.sel .box{stroke:var(--accent);stroke-width:3.2;stroke-dasharray:none;animation:none}
 @keyframes ants{to{stroke-dashoffset:-20}}
 #treeSvg .t1{font:500 11px var(--mono);fill:var(--muted)}
+#treeSvg .mi{font-family:KaTeX_Math;font-style:italic;font-weight:400;font-size:1.15em}
+#treeSvg .mo{font-family:KaTeX_Main;font-weight:400;font-size:1.1em}
+#treeSvg [data-calc],#resChart [data-calc]{cursor:help;border:0;text-decoration:underline dotted}
 #treeSvg .t2{font:700 12.5px var(--mono);fill:var(--ink)}
 #treeSvg .t3{font:500 10.5px var(--mono);fill:var(--muted)}
 #treeSvg .tp{fill:var(--pos)} #treeSvg .tn{fill:var(--neg)}
@@ -182,9 +185,9 @@ a.btn{text-decoration:none;display:inline-block}
 .cap{font:600 13px var(--sans);background:var(--surface);border:1px solid var(--line);padding:6px 11px;border-radius:9px;box-shadow:var(--shadow)}
 .cap:empty{display:none}
 .log{display:flex;flex-wrap:wrap;gap:4px;font:600 12px var(--mono)}
-.log span{background:var(--surface);border:1px solid var(--accent);color:var(--accent);padding:3px 8px;border-radius:7px;animation:pop .25s ease-out}
-.log span.lp{border-color:var(--pos);color:var(--pos);background:var(--pos-soft)}
-.log span.ln{border-color:var(--neg);color:var(--neg);background:var(--neg-soft)}
+.log>span{background:var(--surface);border:1px solid var(--accent);color:var(--accent);padding:3px 8px;border-radius:7px;animation:pop .25s ease-out}
+.log>span.lp{border-color:var(--pos);color:var(--pos);background:var(--pos-soft)}
+.log>span.ln{border-color:var(--neg);color:var(--neg);background:var(--neg-soft)}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 .count{position:absolute;right:14px;top:12px;font:700 22px var(--mono);background:var(--surface);border:1px solid var(--line);padding:5px 12px;border-radius:10px;box-shadow:var(--shadow);pointer-events:none}
 .count small{font:500 11px var(--sans);color:var(--muted);margin-left:6px}
@@ -217,22 +220,22 @@ a.btn{text-decoration:none;display:inline-block}
 </header>
 
 <main class="layout">
-  <section class="card" id="tableCard">
+  <section class="card" id="tableCard" data-im>
     <div class="card-h"><h2>Training data</h2><span class="muted small">10 rows · 5 features · 1 response</span></div>
     <div class="tbl-wrap"><table id="tbl"></table></div>
-    <p class="tnote"><span class="otag">!</span> Row 7 is an <b>outlier</b>: strong on every feature, but scored 25 (sick on exam day). Residual = actual − predicted.</p>
+    <p class="tnote"><span class="otag">!</span> Row 7 is an <b>outlier</b>: strong on every feature, but scored 25 (sick on exam day). Residual $r_i = y_i - \hat{y}_i$, actual minus predicted.</p>
   </section>
 
-  <section class="card" id="ctrl"></section>
+  <section class="card" id="ctrl" data-im></section>
 
   <section class="card stage">
     <div class="stage-h"><h2 id="stTitle"></h2><p id="stSub"></p></div>
     <div class="stage-b" id="stageB">
-      <div id="intro">
+      <div id="intro" data-im>
         <div class="intro-grid">
           <div class="icard"><div class="num">1</div><h3>Start with one guess</h3><p>Every student is predicted the <b>average</b> score, 55.4. The gap between actual and predicted is the <b>residual</b>.</p></div>
           <div class="icard"><div class="num">2</div><h3>Fit a tree to the errors</h3><p>Each new tree is trained on the residuals the trees before it left behind. Rows with big errors dominate the split <b>gain</b>.</p></div>
-          <div class="icard"><div class="num">3</div><h3>Add it, shrunk</h3><p>The tree's output is multiplied by the learning rate <b>η = 0.3</b> and added on. Then repeat, 100 times in total.</p></div>
+          <div class="icard"><div class="num">3</div><h3>Add it, shrunk</h3><p>The tree's output is multiplied by the learning rate <b>$\eta = 0.3$</b> and added on. Then repeat, 100 times in total.</p></div>
         </div>
         <div class="vs"><b>Unlike a random forest:</b> no bootstrap sample and no random features (XGBoost's defaults use every row and every feature), and the trees are <b>not independent</b>. Tree 2 can't be built until Tree 1 is finished, because it learns from Tree 1's mistakes.</div>
         <div class="mathgrid">
@@ -240,13 +243,13 @@ a.btn{text-decoration:none;display:inline-block}
           <div class="mcard"><div class="mlab">Residual: what is still wrong</div><div data-tex="\tip{r}{r_{\tip{i}{i}}} = \tip{y}{y_{\tip{i}{i}}} - \tip{yhatp}{\hat{y}_{\tip{i}{i}}^{(\tip{t}{t}-1)}}" data-plain="r_i = y_i − ŷ_i⁽ᵗ⁻¹⁾"></div></div>
           <div class="mcard"><div class="mlab">Leaf weight</div><div data-tex="\tip{w}{w} = \frac{\tip{S}{S}}{\tip{n}{n} + \tip{lambda}{\lambda}}, \qquad \tip{S}{S} = \sum_{\tip{i}{i}\,\in\,\text{leaf}} \tip{r}{r_{i}}" data-plain="w = S / (n + λ),  S = Σ r_i over the leaf"></div></div>
           <div class="mcard"><div class="mlab">Add the tree, shrunk</div><div data-tex="\tip{yhatt}{\hat{y}_{\tip{i}{i}}^{(\tip{t}{t})}} = \tip{yhatp}{\hat{y}_{\tip{i}{i}}^{(\tip{t}{t}-1)}} + \tip{eta}{\eta}\; \tip{w}{w}_{\tip{leaf}{\mathrm{leaf}_t(i)}}" data-plain="ŷ_i⁽ᵗ⁾ = ŷ_i⁽ᵗ⁻¹⁾ + η · w_leaf"></div></div>
-          <div class="mcard wide"><div class="mlab">Gain of a split (made only if Gain &gt; γ)</div><div data-tex="\tip{gain}{\text{Gain}} = \frac{\tip{SL}{S_L^{2}}}{\tip{nL}{n_L}+\tip{lambda}{\lambda}} + \frac{\tip{SR}{S_R^{2}}}{\tip{nR}{n_R}+\tip{lambda}{\lambda}} - \frac{\tip{S}{S}^{2}}{\tip{n}{n}+\tip{lambda}{\lambda}} \;>\; \tip{gamma}{\gamma}" data-plain="Gain = S_L²/(n_L+λ) + S_R²/(n_R+λ) − S²/(n+λ),  split if Gain > γ"></div></div>
+          <div class="mcard wide"><div class="mlab">Gain of a split (made only if $\text{Gain} > \gamma$)</div><div data-tex="\tip{gain}{\text{Gain}} = \frac{\tip{SL}{S_L^{2}}}{\tip{nL}{n_L}+\tip{lambda}{\lambda}} + \frac{\tip{SR}{S_R^{2}}}{\tip{nR}{n_R}+\tip{lambda}{\lambda}} - \frac{\tip{S}{S}^{2}}{\tip{n}{n}+\tip{lambda}{\lambda}} \;>\; \tip{gamma}{\gamma}" data-plain="Gain = S_L²/(n_L+λ) + S_R²/(n_R+λ) − S²/(n+λ),  split if Gain > γ"></div></div>
         </div>
         <p class="mhint"><b>Hover or tap any symbol</b> to see what it means.</p>
       </div>
       <div id="treeWrap" class="hide"><svg id="treeSvg"></svg><svg id="resChart"></svg></div>
       <canvas id="cv" class="hide"></canvas>
-      <div class="ov"><div class="cap" id="cap"></div><div class="log" id="log"></div></div>
+      <div class="ov" data-im><div class="cap" id="cap"></div><div class="log" id="log"></div></div>
       <div class="count" id="count"></div>
       <div class="verdict" id="verdict"></div>
     </div>
@@ -255,95 +258,96 @@ a.btn{text-decoration:none;display:inline-block}
 
 <script>window.MATH_TIPS = {
  "yhat0": {
-  "name": "Starting prediction ŷᵢ⁽⁰⁾",
+  "name": "Starting prediction $\\hat{y}_i^{(0)}$",
   "def": "Every row’s prediction before any tree exists: the mean of the target."
  },
  "yhatp": {
-  "name": "Previous prediction ŷᵢ⁽ᵗ⁻¹⁾",
-  "def": "Row i’s prediction after the first t − 1 trees, before tree t is added."
+  "name": "Previous prediction $\\hat{y}_i^{(t-1)}$",
+  "def": "Row $i$’s prediction after the first $t - 1$ trees, before tree $t$ is added."
  },
  "yhatt": {
-  "name": "New prediction ŷᵢ⁽ᵗ⁾",
-  "def": "Row i’s prediction after tree t is added: the previous prediction plus a shrunk step."
+  "name": "New prediction $\\hat{y}_i^{(t)}$",
+  "def": "Row $i$’s prediction after tree $t$ is added: the previous prediction plus a shrunk step."
  },
  "i": {
-  "name": "Row i",
+  "name": "Row $i$",
   "def": "One student in the training table (rows 1–10)."
  },
  "ybar": {
-  "name": "Mean ȳ",
+  "name": "Mean $\\bar{y}$",
   "def": "Average exam score of the 10 training rows: the starting guess for everyone.",
-  "val": "XGBoost ≥ 2.0 estimates base_score from the data"
+  "val": "$\\bar{y} = \\frac{554}{10} = 55.4$; XGBoost 2.0 and later estimate base_score from the data"
  },
  "r": {
-  "name": "Residual rᵢ",
-  "def": "Actual minus current prediction for row i. For squared-error loss this is the negative gradient, so every new tree is fitted to these."
+  "name": "Residual $r_i$",
+  "def": "Actual minus current prediction for row $i$. For squared-error loss this is the negative gradient, so every new tree is fitted to these."
  },
  "y": {
-  "name": "Actual yᵢ",
-  "def": "Row i’s real exam score: the response column."
+  "name": "Actual $y_i$",
+  "def": "Row $i$’s real exam score: the response column."
  },
  "t": {
-  "name": "Round t",
-  "def": "Which tree is being built. Tree t learns from the residuals left by trees 1 … t−1, so trees must be built in order."
+  "name": "Round $t$",
+  "def": "Which tree is being built. Tree $t$ learns from the residuals left by trees $1, \\ldots, t - 1$, so trees must be built in order."
  },
  "w": {
-  "name": "Leaf weight w",
-  "def": "The number a leaf outputs: the regularised average residual of its rows. Every row in the leaf moves by η·w."
+  "name": "Leaf weight $w$",
+  "def": "The number a leaf outputs: the regularised average residual of its rows. Every row in the leaf moves by $\\eta\\,w$."
  },
  "S": {
-  "name": "Residual sum S",
-  "def": "Sum of the residuals of the rows in the node. In XGBoost’s notation it is −G, minus the sum of gradients."
+  "name": "Residual sum $S$",
+  "def": "Sum of the residuals of the rows in the node. In XGBoost’s notation it is $-G$, minus the sum of gradients."
  },
  "n": {
-  "name": "Rows n",
-  "def": "Number of rows in the node. In XGBoost’s notation it is H, the sum of hessians, because each row has hessian 1 under squared error."
+  "name": "Rows $n$",
+  "def": "Number of rows in the node. In XGBoost’s notation it is $H$, the sum of hessians, because each row has hessian 1 under squared error."
  },
  "lambda": {
-  "name": "λ (reg_lambda)",
+  "name": "Penalty $\\lambda$ (reg_lambda)",
   "def": "L2 penalty that shrinks leaf weights toward zero. A leaf with a single row only gets half of that row’s residual.",
-  "val": "default λ = 1"
+  "val": "default $\\lambda = 1$"
  },
  "eta": {
-  "name": "η (learning_rate)",
-  "def": "Shrinks each tree’s output so later trees still have something to correct. Smaller η needs more trees.",
-  "val": "default η = 0.3"
+  "name": "Learning rate $\\eta$ (learning_rate)",
+  "def": "Shrinks each tree’s output so later trees still have something to correct. Smaller $\\eta$ needs more trees.",
+  "val": "default $\\eta = 0.3$"
  },
  "leaf": {
-  "name": "leafₜ(i)",
-  "def": "The leaf of tree t that row i falls into."
+  "name": "Leaf $\\mathrm{leaf}_t(i)$",
+  "def": "The leaf of tree $t$ that row $i$ falls into."
  },
  "gain": {
   "name": "Gain",
-  "def": "How much splitting the node lowers the regularised squared-error loss. XGBoost picks the split with the largest gain and only makes it if the gain is above γ. This is the number xgboost itself reports (get_dump, importance_type='gain'). The XGBoost paper writes it with a ½ in front, which halves every gain but never changes which split wins.",
-  "val": "xgboost compares this full value, without the ½, against γ"
+  "def": "How much splitting the node lowers the regularised squared-error loss. XGBoost picks the split with the largest gain and only makes it if the gain is above $\\gamma$. This is the number xgboost itself reports (get_dump, importance_type='gain'). The XGBoost paper writes it with a $\\tfrac{1}{2}$ in front, which halves every gain but never changes which split wins.",
+  "val": "xgboost compares this full value, without the $\\tfrac{1}{2}$, against $\\gamma$"
  },
  "SL": {
-  "name": "S_L",
-  "def": "Residual sum of the rows sent to the “yes” child (feature < cut)."
+  "name": "Left residual sum $S_L$",
+  "def": "Residual sum of the rows sent to the “yes” child (feature $<$ cut)."
  },
  "SR": {
-  "name": "S_R",
-  "def": "Residual sum of the rows sent to the “no” child (feature > threshold)."
+  "name": "Right residual sum $S_R$",
+  "def": "Residual sum of the rows sent to the “no” child (feature $\\ge$ cut)."
  },
  "nL": {
-  "name": "n_L",
+  "name": "Left rows $n_L$",
   "def": "Rows sent to the “yes” child."
  },
  "nR": {
-  "name": "n_R",
+  "name": "Right rows $n_R$",
   "def": "Rows sent to the “no” child."
  },
  "gamma": {
-  "name": "γ (gamma)",
+  "name": "Minimum gain $\\gamma$ (gamma)",
   "def": "Minimum gain a split must reach before it is made.",
-  "val": "default γ = 0"
+  "val": "default $\\gamma = 0$"
  }
 };</script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="../shared/math.js"></script>
 <script src="../shared/sound.js"></script>
 <script src="../shared/fx.js"></script>
+<script src="../shared/mathtext.js"></script>
 <script>
 (() => {
 'use strict';
@@ -353,7 +357,15 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const fmtT = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
-const fmtS = (v, d = 1) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d);
+// signs come from the rounded value, so a tiny negative shows as 0.0, never -0.0
+const rnd = (v, d) => +Math.abs(v).toFixed(d) === 0 ? 0 : v;
+const fmtS = (v, d = 1) => { v = rnd(v, d); return (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(d); };   // a signed number (typographic minus)
+const tS = (v, d = 1) => { v = rnd(v, d); return (v < 0 ? '-' : '') + Math.abs(v).toFixed(d); };                        // the same inside TeX
+const tQ = (v, d = 1) => rnd(v, d) < 0 ? `(${tS(v, d)})` : tS(v, d);                                                     // a factor: (-4.38)
+const tP = (v, d = 1) => rnd(v, d) < 0 ? `- ${Math.abs(v).toFixed(d)}` : `+ ${Math.abs(v).toFixed(d)}`;                 // a term added on
+const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const calc = (shown, title, tex, note) => `<span data-title="${attr(title)}" data-calc="${attr(tex)}"${note ? ` data-note="${attr(note)}"` : ''}>${shown}</span>`;
+const typeset = el => { if (window.MathTips) MathTips.render(el); };
 const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const sum = a => a.reduce((x, y) => x + y, 0);
 
@@ -446,6 +458,17 @@ function layoutTree(root) {
   return root;
 }
 const rmse = F => Math.sqrt(sum(Y.map((y, i) => (y - F[i]) ** 2)) / N);
+// hover arithmetic: row i's prediction after the first k trees, its residual, and the training RMSE
+function predTex(i, k, x) {
+  const terms = S.trees.slice(0, k).map(t => ETA * leafOf(t, x || X[i]).w), tot = BASE + sum(terms), y = x ? '\\hat{y}' : `\\hat{y}_{${i + 1}}`;
+  if (!k) return `${y} = \\bar{y} = ${BASE.toFixed(1)}`;
+  if (k <= NHAND) return `${y} = ${BASE.toFixed(1)} ${terms.map(c => tP(c, 2)).join(' ')} = ${tot.toFixed(1)}`;
+  return `${y} = ${BASE.toFixed(1)} + \\sum_{t=1}^{${k}} \\eta\\, w_t = ${BASE.toFixed(1)} ${tP(sum(terms), 2)} = ${tot.toFixed(1)}`;
+}
+const predNote = k => k ? `The base score plus $\\eta\\,w$ from the leaf the row lands in, for ${k > 1 ? `each of the ${k} trees` : 'the one tree'} so far ($\\eta = 0.3$).` : 'Before any tree, everyone gets the mean exam score.';
+const resTex = (i, p) => `r_{${i + 1}} = y_{${i + 1}} - \\hat{y}_{${i + 1}} = ${Y[i]} - ${p.toFixed(1)} = ${tS(Y[i] - p)}`;
+const rmseTex = F => { const r = Y.map((y, i) => y - F[i]), ss = sum(r.map(v => v * v)); return `\\sqrt{\\tfrac{1}{10} \\textstyle\\sum_i r_i^2} = \\sqrt{\\tfrac{${ss.toFixed(ss < 1 ? 4 : 1)}}{10}} = ${rmse(F).toFixed(2)}`; };
+const nTrees = () => S.stage === 'boost' ? S.shown : S.trees.length;
 const R0MAX = Math.max(...Y.map(y => Math.abs(y - BASE)));
 
 // For comparison: R randomForest regression defaults (ntree 500, mtry = floor(p/3) = 1, nodesize 5)
@@ -506,7 +529,8 @@ function renderTable(flashRow = -1) {
   const focus = S.stage === 'tree' ? (S.hover || S.selected) : null;
   const inNode = focus ? new Set(focus.idx) : null;
   let h = '<thead><tr><th>#</th>' + FEATS.map(f => `<th>${f.name}<small>${f.unit}</small></th>`).join('') +
-    '<th class="resp">Exam<small>response</small></th><th>ŷ<small>predicted</small></th><th>Resid.<small>actual − ŷ</small></th></tr></thead><tbody>';
+    '<th class="resp">Exam<small>response</small></th><th>$\\hat{y}$<small>predicted</small></th><th>$r$<small>$y - \\hat{y}$</small></th></tr></thead><tbody>';
+  const k = nTrees(), settled = S.Fd && S.F && !S.busy;
   for (let i = 0; i < N; i++) {
     const cls = [];
     if (i === OUT) cls.push('outlier');
@@ -514,66 +538,68 @@ function renderTable(flashRow = -1) {
     if (i === flashRow) cls.push('flash');
     const p = S.Fd ? S.Fd[i] : null, r = p == null ? null : Y[i] - p;
     h += `<tr class="${cls.join(' ')}"><td class="idx">${i + 1}${i === OUT ? '<span class="otag">!</span>' : ''}</td>` + X[i].map(v => `<td>${v}</td>`).join('') +
-      `<td class="y">${Y[i]}</td><td class="pred">${p == null ? '–' : p.toFixed(1)}</td>` +
-      `<td class="res ${r == null ? '' : r >= 0 ? 'cpos' : 'cneg'}">${r == null ? '–' : fmtS(r)}</td></tr>`;
+      `<td class="y">${Y[i]}</td><td class="pred">${p == null ? '–' : settled ? calc(p.toFixed(1), `Row ${i + 1}: prediction after ${k} tree${k === 1 ? '' : 's'}`, predTex(i, k), predNote(k)) : p.toFixed(1)}</td>` +
+      `<td class="res ${r == null ? '' : rnd(r, 1) >= 0 ? 'cpos' : 'cneg'}">${r == null ? '–' : settled ? calc(fmtS(r), `Row ${i + 1}: residual`, resTex(i, p), 'What the next tree is trained on.') : fmtS(r)}</td></tr>`;
   }
   if (S.newRow) {
     h += `<tr class="newrow"><td class="idx">new</td>` + S.newRow.map(v => `<td>${v}</td>`).join('') +
-      `<td class="y">?</td><td class="pred">${S.newPred == null ? '…' : S.newPred.toFixed(1)}</td><td></td></tr>`;
+      `<td class="y">?</td><td class="pred">${S.newPred == null ? '…' : calc(S.newPred.toFixed(1), 'The new student’s prediction', predTex(0, NROUNDS, S.newRow), predNote(NROUNDS))}</td><td></td></tr>`;
   }
   $('#tbl').innerHTML = h + '</tbody>';
+  typeset($('#tbl'));
 }
 
 /* ---------------- control panel ---------------- */
-const paramsHtml = `<div class="params">XGBRegressor defaults · <b>n_estimators</b> 100 · <b>learning_rate</b> η 0.3 · <b>max_depth</b> 6 · <b>reg_lambda</b> λ 1 · <b>gamma</b> γ 0 · <b>min_child_weight</b> 1 · <b>subsample</b> 1 · <b>colsample_bytree</b> 1 · <b>tree_method</b> hist · objective reg:squarederror</div>`;
+const paramsHtml = `<div class="params">XGBRegressor defaults · <b>n_estimators</b> 100 · <b>learning_rate</b> $\\eta = 0.3$ · <b>max_depth</b> 6 · <b>reg_lambda</b> $\\lambda = 1$ · <b>gamma</b> $\\gamma = 0$ · <b>min_child_weight</b> 1 · <b>subsample</b> 1 · <b>colsample_bytree</b> 1 · <b>tree_method</b> hist · objective reg:squarederror</div>`;
 function renderCtrl() {
   const st = S.stage; let h = '';
   if (st === 'data') {
     h = `<div class="kicker">Step 0 · The first guess</div>
       <h3>Predict the average for everyone</h3>
-      <p>Before any tree exists, XGBoost predicts the same number for every row: here the <b>mean exam score, ${BASE.toFixed(1)}</b> (since version 2.0 it estimates this <i>base score</i> from the data). Everything after that is a correction.</p>
+      <p>Before any tree exists, XGBoost predicts the same number for every row: here the <b>mean exam score, ${calc(BASE.toFixed(1), 'Base score', `\\bar{y} = \\tfrac{1}{10} \\textstyle\\sum_i y_i = \\tfrac{${sum(Y)}}{10} = ${BASE.toFixed(1)}`)}</b> (since version 2.0 it estimates this <i>base score</i> from the data). Everything after that is a correction.</p>
       ${paramsHtml}
-      ${S.started ? `<p>Row 7 has the biggest residual: <b class="cneg">${fmtS(Y[OUT] - BASE)}</b>. Watch what happens to it.</p><button class="btn primary" data-act="plant">Plant Tree 1 →</button>`
+      ${S.started ? `<p>Row 7 has the biggest residual: <b class="cneg">${calc(fmtS(Y[OUT] - BASE), 'Row 7: residual', resTex(OUT, BASE))}</b>. Watch what happens to it.</p><button class="btn primary" data-act="plant">Plant Tree 1 →</button>`
         : `<button class="btn primary" data-act="start" ${S.busy ? 'disabled' : ''}>Predict ${BASE.toFixed(1)} for everyone</button>`}`;
   } else if (st === 'tree') {
     h = ctrlTree();
   } else if (st === 'boost') {
     h = `<div class="kicker">Step 4 · Boosting</div><h3>97 more rounds, one at a time</h3>
-      <p>Each round: compute residuals → grow a tree on them (best gain at every split) → add <b>0.3 ×</b> its leaf weights. Rounds can't run in parallel, because each one needs the previous predictions.</p>`;
+      <p>Each round: compute residuals → grow a tree on them (best gain at every split) → add <b>$0.3 \\times$</b> its leaf weights. Rounds can't run in parallel, because each one needs the previous predictions.</p>`;
     if (S.boostDone) {
-      const F100 = Y.map((y, i) => y - S.hist[NROUNDS][i]), F3 = Y.map((y, i) => y - S.hist[NHAND][i]);
-      const avgLv = sum(S.trees.map(t => t.nLeaves)) / S.trees.length;
-      h += `<div class="stats"><div class="stat"><b>${NROUNDS}</b><span>trees</span></div><div class="stat"><b>${rmse(Array(N).fill(BASE)).toFixed(1)} → ${rmse(F100).toFixed(2)}</b><span>training RMSE</span></div><div class="stat"><b>${avgLv.toFixed(1)}</b><span>avg leaves</span></div></div>
+      const F100 = Y.map((y, i) => y - S.hist[NROUNDS][i]), F3 = Y.map((y, i) => y - S.hist[NHAND][i]), F0 = Array(N).fill(BASE);
+      const lvs = sum(S.trees.map(t => t.nLeaves)), avgLv = lvs / S.trees.length;
+      h += `<div class="stats"><div class="stat"><b>${calc(NROUNDS, 'Trees', '\\text{n\\_estimators} = 100', 'The XGBRegressor default.')}</b><span>trees</span></div><div class="stat"><b>${calc(rmse(F0).toFixed(1), 'Training RMSE, base score only', rmseTex(F0))} → ${calc(rmse(F100).toFixed(2), 'Training RMSE after 100 trees', rmseTex(F100))}</b><span>training RMSE</span></div><div class="stat"><b>${calc(avgLv.toFixed(1), 'Average leaves', `\\tfrac{${lvs}}{${NROUNDS}} = ${avgLv.toFixed(2)}`, 'Leaves of each tree, summed over all 100.')}</b><span>avg leaves</span></div></div>
         <div class="lbl">Row 7, the outlier (actual 25)</div>
         <div class="cmp">
-          <div><span>Base score</span><b>${BASE.toFixed(1)}</b></div>
-          <div><span>After your 3 trees</span><b>${F3[OUT].toFixed(1)}</b></div>
-          <div class="hi"><span>XGBoost, 100 trees</span><b>${F100[OUT].toFixed(1)}</b></div>
-          <div><span>Random forest, same 10 rows<sup>*</sup></span><b>${S.rf[OUT].toFixed(1)}</b></div>
+          <div><span>Base score</span><b>${calc(BASE.toFixed(1), 'Row 7: base score', predTex(OUT, 0))}</b></div>
+          <div><span>After your 3 trees</span><b>${calc(F3[OUT].toFixed(1), 'Row 7 after your 3 trees', predTex(OUT, NHAND))}</b></div>
+          <div class="hi"><span>XGBoost, 100 trees</span><b>${calc(F100[OUT].toFixed(1), 'Row 7 after 100 trees', predTex(OUT, NROUNDS), predNote(NROUNDS))}</b></div>
+          <div><span>Random forest, same 10 rows<sup>*</sup></span><b>${calc(S.rf[OUT].toFixed(1), 'Row 7: random forest', `\\hat{y}_7 = \\tfrac{1}{500} \\textstyle\\sum_{b=1}^{500} \\hat{y}_{7,b} = ${S.rf[OUT].toFixed(1)}`, 'The average of 500 regression trees’ predictions, each the mean of the leaf row 7 lands in (a tree stops splitting at 5 rows or fewer).')}</b></div>
         </div>
-        <p><b>Why XGBoost fits it:</b> the trees are built in sequence. Whatever error is left over becomes the next tree's target, so row 7's large residual keeps pulling splits towards it (big S² → big gain) until it sits in its own leaf and is fitted. A random forest grows its trees independently on bootstrap samples and averages them, so row 7 gets averaged with its neighbours.</p>
-        <p class="small muted">* R randomForest regression defaults: 500 trees, mtry = 1, nodesize = 5; fitted value from predicting on the training rows. Remember the flip side: if 25 was a one-off (a sick day), XGBoost has memorised noise. That's why real projects tune η, max_depth and early stopping on held-out data.</p>
+        <p><b>Why XGBoost fits it:</b> the trees are built in sequence. Whatever error is left over becomes the next tree's target, so row 7's large residual keeps pulling splits towards it (big $S^2$ → big gain) until it sits in its own leaf and is fitted. A random forest grows its trees independently on bootstrap samples and averages them, so row 7 gets averaged with its neighbours.</p>
+        <p class="small muted">* R randomForest regression defaults: 500 trees, $m_{\\text{try}} = 1$, nodesize 5; fitted value from predicting on the training rows. Remember the flip side: if 25 was a one-off (a sick day), XGBoost has memorised noise. That's why real projects tune $\\eta$, max_depth and early stopping on held-out data.</p>
         <button class="btn primary" data-act="topredict">Predict a new student →</button>`;
     } else h += `<p class="muted">Boosting…</p>`;
   } else if (st === 'predict') {
     const dis = S.busy ? 'disabled' : '';
     h = `<div class="kicker">Step 5 · Predict</div>
       <h3>Drop a new student through the trees</h3>
-      <p>Type values or randomize. The row falls through all 100 trees; each leaf it lands in adds <b>η × w</b> to the running total, starting from the base score. Unlike a random forest there is no vote: the trees' outputs are <b>summed</b>.</p>
+      <p>Type values or randomize. The row falls through all 100 trees; each leaf it lands in adds <b>$\\eta \\times w$</b> to the running total, starting from the base score. Unlike a random forest there is no vote: the trees' outputs are <b>summed</b>.</p>
       <div class="inputs">${FEATS.map((f, i) => `<label>${f.name} <small>${f.unit}</small><input type="number" data-i="${i}" value="${S.inputs[i]}" ${dis}></label>`).join('')}</div>
       <div class="row"><button class="btn" data-act="rand" ${dis}>Randomize</button><button class="btn primary" data-act="drop" ${dis}>Drop it ↓</button></div>`;
     if (S.verdict) {
-      const v = S.verdict;
+      const v = S.verdict, w0 = S.trees[0].path[S.trees[0].path.length - 1].w;
       h += `<div class="result">
-        <div class="r-row"><span>Base score</span><b>${BASE.toFixed(1)}</b></div>
-        <div class="r-row"><span>Tree 1 (yours)</span><b class="${v.c[0] >= 0 ? 'cpos' : 'cneg'}">${fmtS(v.c[0], 2)}</b></div>
-        <div class="r-row"><span>Trees 2–3 (yours)</span><b class="${v.c23 >= 0 ? 'cpos' : 'cneg'}">${fmtS(v.c23, 2)}</b></div>
-        <div class="r-row"><span>Trees 4–100</span><b class="${v.rest >= 0 ? 'cpos' : 'cneg'}">${fmtS(v.rest, 2)}</b></div>
-        <div class="r-final"><span>Prediction ŷ</span><b>${v.total.toFixed(1)}</b></div>
+        <div class="r-row"><span>Base score</span><b>${calc(BASE.toFixed(1), 'Base score', `\\bar{y} = ${BASE.toFixed(1)}`)}</b></div>
+        <div class="r-row"><span>Tree 1 (yours)</span><b class="${v.c[0] >= 0 ? 'cpos' : 'cneg'}">${calc(fmtS(v.c[0], 2), 'Tree 1 adds', `\\eta\\, w = 0.3 \\times ${tQ(w0, 2)} = ${tS(v.c[0], 2)}`)}</b></div>
+        <div class="r-row"><span>Trees 2–3 (yours)</span><b class="${v.c23 >= 0 ? 'cpos' : 'cneg'}">${calc(fmtS(v.c23, 2), 'Trees 2 and 3 add', `${tS(v.c[1], 2)} ${tP(v.c[2], 2)} = ${tS(v.c23, 2)}`)}</b></div>
+        <div class="r-row"><span>Trees 4–100</span><b class="${v.rest >= 0 ? 'cpos' : 'cneg'}">${calc(fmtS(v.rest, 2), 'Trees 4 to 100 add', `\\sum_{t=4}^{100} \\eta\\, w_t = ${tS(v.rest, 2)}`, `${v.c.slice(3).filter(c => c > 0).length} trees push it up and ${v.c.slice(3).filter(c => c < 0).length} push it down.`)}</b></div>
+        <div class="r-final"><span>Prediction $\\hat{y}$</span><b>${calc(v.total.toFixed(1), 'The new student’s prediction', `${BASE.toFixed(1)} ${tP(v.c[0], 2)} ${tP(v.c23, 2)} ${tP(v.rest, 2)} = ${v.total.toFixed(1)}`)}</b></div>
       </div>`;
     }
   }
   $('#ctrl').innerHTML = h;
+  typeset($('#ctrl'));
 }
 
 function ctrlTree() {
@@ -583,9 +609,9 @@ function ctrlTree() {
   if (S.added) {
     const before = S.hist[k - 1], after = S.hist[k];
     return h + `<h3>Tree ${k} is in the model</h3>
-      <p>Every row moved by <b>0.3 × w</b> of the leaf it fell into.</p>
-      <div class="cmp"><div><span>Training RMSE</span><b>${rmse(Y.map((y, i) => y - before[i])).toFixed(2)} → ${rmse(Y.map((y, i) => y - after[i])).toFixed(2)}</b></div>
-      <div class="hi"><span>Row 7 residual</span><b>${fmtS(before[OUT])} → ${fmtS(after[OUT])}</b></div></div>
+      <p>Every row moved by <b>$0.3 \\times w$</b> of the leaf it fell into.</p>
+      <div class="cmp"><div><span>Training RMSE</span><b>${calc(rmse(Y.map((y, i) => y - before[i])).toFixed(2), `Training RMSE after ${k - 1} tree${k === 2 ? '' : 's'}`, rmseTex(Y.map((y, i) => y - before[i])))} → ${calc(rmse(Y.map((y, i) => y - after[i])).toFixed(2), `Training RMSE after ${k} tree${k === 1 ? '' : 's'}`, rmseTex(Y.map((y, i) => y - after[i])))}</b></div>
+      <div class="hi"><span>Row 7 residual</span><b>${calc(fmtS(before[OUT]), 'Row 7: residual before', resTex(OUT, Y[OUT] - before[OUT]))} → ${calc(fmtS(after[OUT]), `Row 7: residual after Tree ${k}`, `${tS(before[OUT])} - 0.3 \\times ${tQ(leafOf(S.root, X[OUT]).w, 2)} = ${tS(after[OUT])}`, 'The old residual minus what the tree added.')}</b></div></div>
       ${k < NHAND ? `<p>Tree ${k + 1} will be trained on these <b>new</b> residuals, so it depends on everything before it.</p><button class="btn primary" data-act="next">Plant Tree ${k + 1} →</button>`
         : `<p>That's the idea. The algorithm now repeats it for the remaining ${NROUNDS - NHAND} rounds.</p><button class="btn primary" data-act="boost">Boost the other ${NROUNDS - NHAND} rounds →</button>`}`;
   }
@@ -593,12 +619,12 @@ function ctrlTree() {
   if (open === 0) {
     layoutTree(S.root);
     return h + `<h3>Tree ${k} is finished</h3>
-      <p>${S.root.nLeaves} leaves. No leaf can be improved (single row, max_depth reached, or no split with positive gain) or you stopped it. Each leaf's weight is <b>w = Σr / (n + 1)</b>.</p>
+      <p>${S.root.nLeaves} leaves. No leaf can be improved (single row, max_depth reached, or no split with positive gain) or you stopped it. Each leaf's weight is <b>$w = S / (n + 1)$</b>, its residual sum over its rows plus one.</p>
       ${n ? nodeInfo(n) : ''}
       <button class="btn primary" data-act="add" ${S.busy ? 'disabled' : ''}>Add Tree ${k} to the model →</button>`;
   }
   h += `<h3>Click a dashed leaf to split it</h3>
-    <p>${k === 1 ? 'Tree 1 is trained on the residuals of the base guess.' : `Tree ${k} is trained on the residuals left after tree${k > 2 ? 's 1–' + (k - 1) : ' 1'}, not on the exam scores.`} Row 7's residual is currently <b class="cneg">${fmtS(rOut)}</b>, the biggest in the table. Large residuals dominate the gain, so splits tend to separate them.</p>
+    <p>${k === 1 ? 'Tree 1 is trained on the residuals of the base guess.' : `Tree ${k} is trained on the residuals left after tree${k > 2 ? 's 1–' + (k - 1) : ' 1'}, not on the exam scores.`} Row 7's residual is currently <b class="cneg">${calc(fmtS(rOut), 'Row 7: residual', resTex(OUT, Y[OUT] - rOut))}</b>, the biggest in the table. Large residuals dominate the gain, so splits tend to separate them.</p>
     ${n ? nodeInfo(n) : ''}
     <p class="small muted">${open} leaf${open > 1 ? 's' : ''} can still be split · hover a node to see its rows and residuals</p>
     <div class="row"><button class="btn" data-act="auto" ${S.busy ? 'disabled' : ''}>Auto-finish (best gain each time, as XGBoost does)</button></div>`;
@@ -611,30 +637,37 @@ function whyLeaf(n) {
   return 'No split has positive gain.';
 }
 function nodeInfo(n) {
-  if (n.left) return `<div class="info">Splits on <b>${FEATS[n.f].name} &lt; ${fmtT(n.thr)}</b> with gain <b>${n.gain.toFixed(1)}</b> (${n.n} rows, Σr ${fmtS(n.s)}).</div>`;
-  return `<div class="info${n.idx.includes(OUT) ? ' warn' : ''}">Leaf with <b>${n.n}</b> row${n.n > 1 ? 's' : ''} (${n.idx.map(i => '#' + (i + 1)).join(', ')}), Σr <b>${fmtS(n.s)}</b>. ${whyLeaf(n)}<br>
-    Weight w = ${fmtS(n.s)} / (${n.n} + 1) = <b>${fmtS(n.w, 2)}</b>, so each of these rows moves by η·w = <b>${fmtS(ETA * n.w, 2)}</b>.</div>`;
+  if (n.left) return `<div class="info">Splits on <b>${FEATS[n.f].name} $< ${fmtT(n.thr)}$</b> with gain <b>${calc(n.gain.toFixed(1), 'Gain of this split', gainTex(n.n, n.s, n.left.n, n.left.s, n.right.n, n.right.s, n.gain))}</b> (${n.n} rows, ${calc(`$S = ${tS(n.s)}$`, 'Residual sum', sumTex(n))}).</div>`;
+  return `<div class="info${n.idx.includes(OUT) ? ' warn' : ''}">Leaf with <b>${n.n}</b> row${n.n > 1 ? 's' : ''} (${n.idx.map(i => '#' + (i + 1)).join(', ')}), ${calc(`$S = ${tS(n.s)}$`, 'Residual sum', sumTex(n))}. ${whyLeaf(n)}<br>
+    Weight $w = ${tS(n.s)} / (${n.n} + 1) = ${tS(n.w, 2)}$, so each of these rows moves by $\\eta\\, w = ${tS(ETA * n.w, 2)}$.</div>`;
 }
+// S = the residuals of a node's rows, added up
+function sumTex(n) {
+  const rs = n.idx.map(i => n.r[i]);
+  return rs.length <= 5 ? `S = ${rs.map((v, k) => k ? tP(v) : tS(v)).join(' ')} = ${tS(n.s)}` : `S = \\textstyle\\sum_{${n.n} \\text{ rows}} r_i = ${tS(n.s)}`;
+}
+const gainTex = (n, s, nL, sL, nR, sR, g) => `\\begin{aligned} &\\frac{(${tS(sL)})^2}{${nL} + 1} + \\frac{(${tS(sR)})^2}{${nR} + 1} - \\frac{(${tS(s)})^2}{${n} + 1} \\\\ &= ${g.toFixed(1)} \\end{aligned}`;
+const wTex = (side, s, n) => `w_${side} = \\frac{S_${side}}{n_${side} + \\lambda} = \\frac{${tS(s)}}{${n} + 1} = ${tS(s / (n + LAMBDA), 2)}`;
 function splitChooser(n) {
   const best = bestOf(n);
-  let h = `<div class="nodehead">Selected leaf: <b>${n.n}</b> rows · Σ residual <b>${fmtS(n.s)}</b> · weight now <b>${fmtS(n.w, 2)}</b></div>
-    <div class="lbl">XGBoost tries <b>every</b> feature (colsample_bytree = 1) and its best cut. Cuts are the distinct values of the whole training column (tree_method hist), and rows go left when value &lt; cut.</div>
+  let h = `<div class="nodehead">Selected leaf: <b>${n.n}</b> rows · residual sum ${calc(`$S = ${tS(n.s)}$`, 'Residual sum', sumTex(n))} · weight now ${calc(`$w = ${tS(n.w, 2)}$`, 'Leaf weight if it stays a leaf', `w = \\frac{S}{n + \\lambda} = \\frac{${tS(n.s)}}{${n.n} + 1} = ${tS(n.w, 2)}`)}</div>
+    <div class="lbl">XGBoost tries <b>every</b> feature (colsample_bytree = 1) and its best cut. Cuts are the distinct values of the whole training column (tree_method hist), and rows go left when value $<$ cut.</div>
     <div class="cards">${FEATS.map((_, f) => splitCard(n, f, n.splits[f], best)).join('')}</div>
     <div class="row"><button class="btn" data-act="stop">Stop here, make it a leaf (adds ${fmtS(ETA * n.w, 2)})</button></div>`;
   return h;
 }
 function splitCard(n, f, s, best) {
   const F = FEATS[f];
-  if (!s || !splits(s.gain)) return `<div class="scard disabled"><div class="sc-head"><span class="sc-name">${F.name}</span><span class="sc-gain">${s ? `best gain ${s.gain.toFixed(1)}, not above γ = ${GAMMA}` : 'one value only'}</span></div></div>`;
+  if (!s || !splits(s.gain)) return `<div class="scard disabled"><div class="sc-head"><span class="sc-name">${F.name}</span><span class="sc-gain">${s ? `best gain ${calc(s.gain.toFixed(1), `Best gain on ${F.name}`, gainTex(s.n, s.s, s.L.length, s.sL, s.R.length, s.sR, s.gain))}, not above $\\gamma = ${GAMMA}$` : 'one value only'}</span></div></div>`;
   const isBest = best && s === best, t = fmtT(s.thr);
   return `<button class="scard" data-act="split" data-f="${f}">
-    <div class="sc-head"><span class="sc-name">${F.name}</span><span class="sc-rule">&lt; ${t}</span>${isBest ? '<span class="tag">best</span>' : ''}<span class="sc-gain">Gain<b>${s.gain.toFixed(1)}</b></span></div>
+    <div class="sc-head"><span class="sc-name">${F.name}</span><span class="sc-rule">$< ${t}$</span>${isBest ? '<span class="tag">best</span>' : ''}<span class="sc-gain">Gain<b>${calc(s.gain.toFixed(1), `Gain of ${F.name} $< ${t}$`, `\\text{Gain} = ${gainTex(s.n, s.s, s.L.length, s.sL, s.R.length, s.sR, s.gain)}`)}</b></span></div>
     ${strip(n, f, s.thr)}
     <div class="sc-kids">
-      <div><span class="k">yes · &lt; ${t}</span>n=${s.L.length} · Σr ${fmtS(s.sL)}<br>w ${fmtS(s.wL, 2)}</div>
-      <div><span class="k">no · ≥ ${t}</span>n=${s.R.length} · Σr ${fmtS(s.sR)}<br>w ${fmtS(s.wR, 2)}</div>
+      <div><span class="k">yes · $< ${t}$</span>$n_L = ${s.L.length}$, ${calc(`$S_L = ${tS(s.sL)}$`, 'Residual sum, yes child', `S_L = ${tS(s.sL)}`, `Rows ${s.L.map(i => '#' + (i + 1)).join(', ')}.`)}<br>${calc(`$w_L = ${tS(s.wL, 2)}$`, 'Weight of the yes child', wTex('L', s.sL, s.L.length))}</div>
+      <div><span class="k">no · $\\ge ${t}$</span>$n_R = ${s.R.length}$, ${calc(`$S_R = ${tS(s.sR)}$`, 'Residual sum, no child', `S_R = ${tS(s.sR)}`, `Rows ${s.R.map(i => '#' + (i + 1)).join(', ')}.`)}<br>${calc(`$w_R = ${tS(s.wR, 2)}$`, 'Weight of the no child', wTex('R', s.sR, s.R.length))}</div>
     </div>
-    <div class="sc-calc">(${fmtS(s.sL)})²/${s.L.length + 1} + (${fmtS(s.sR)})²/${s.R.length + 1} − (${fmtS(s.s)})²/${s.n + 1}</div>
+    <div class="sc-calc">$\\displaystyle \\frac{(${tS(s.sL)})^2}{${s.L.length + 1}} + \\frac{(${tS(s.sR)})^2}{${s.R.length + 1}} - \\frac{(${tS(s.s)})^2}{${s.n + 1}}$</div>
     <div class="redbar"><i style="width:${best ? s.gain / best.gain * 100 : 0}%"></i></div>
   </button>`;
 }
@@ -696,7 +729,7 @@ function renderSvg() {
   for (const n of nodes) {
     if (n.left) {
       const py = n.cy + NH / 2, ry = py + 18;
-      const txt = `${FEATS[n.f].name} < ${fmtT(n.thr)}`, rw = txt.length * 7.3 + 20;
+      const txt = `${FEATS[n.f].name} <tspan class="mo">&lt;</tspan> ${fmtT(n.thr)}`, rw = (FEATS[n.f].name.length + fmtT(n.thr).length + 3) * 7.3 + 20;
       for (const [c, lab] of [[n.left, 'yes'], [n.right, 'no']]) {
         const x1 = n.cx, y1 = ry + 12, x2 = c.cx, y2 = c.cy - NH / 2, my = (y1 + y2) / 2;
         E += `<path class="edge" d="M${x1} ${y1}C${x1} ${my} ${x2} ${my} ${x2} ${y2}" opacity="${c.alpha}"/>
@@ -717,13 +750,15 @@ function renderSvg() {
     }
     const line = term
       ? `<tspan class="${n.w >= 0 ? 'tp' : 'tn'}">adds ${fmtS(ETA * n.w, 2)}</tspan>`
-      : `<tspan>w ${fmtS(n.w, 2)}</tspan>`;
+      : `<tspan class="mi">w</tspan><tspan> = ${fmtS(n.w, 2)}</tspan>`;
+    const lineCalc = term ? `data-title="This leaf adds" data-calc="${attr(`\\eta\\, w = 0.3 \\times ${tQ(n.w, 2)} = ${tS(ETA * n.w, 2)}`)}"`
+      : `data-title="Weight if this stays a leaf" data-calc="${attr(`w = \\frac{${tS(n.s)}}{${n.n} + 1} = ${tS(n.w, 2)}`)}"`;
     const isoOut = term && n.idx.includes(OUT) && n.n <= 2;
     Nd += `<g class="${cls}" data-id="${n.id}" transform="translate(${n.cx - NW / 2} ${n.cy - NH / 2})" opacity="${n.alpha}">
       <rect class="box" width="${NW}" height="${NH}" rx="12"/>
-      <text class="t1" x="12" y="18">n=${n.n}</text><text class="t1" x="${NW - 12}" y="18" text-anchor="end">Σr ${fmtS(n.s)}</text>
+      <text class="t1" x="12" y="18"><tspan class="mi">n</tspan> = ${n.n}</text><text class="t1" x="${NW - 12}" y="18" text-anchor="end" data-title="Residual sum" data-calc="${attr(sumTex(n))}"><tspan class="mi">S</tspan> = ${fmtS(n.s)}</text>
       ${mini}
-      <text class="t2" x="12" y="56">${line}</text>
+      <text class="t2" x="12" y="56" ${lineCalc}>${line}</text>
       ${open ? `<text class="hint" x="${NW / 2}" y="${NH + 17}">${S.selected === n ? 'choose a feature ←' : 'click to split'}</text>` : ''}
       ${isoOut ? `<text class="onote" x="${NW / 2}" y="${NH + 17}">row 7 isolated</text>` : ''}
     </g>`;
@@ -740,13 +775,13 @@ function renderRes() {
   const bw = (W - pl - pr) / N;
   const cur = Y.map((y, i) => y - S.Fd[i]), r0 = S.hist[0];
   let g = `<text class="ttl" x="${pl}" y="18">Residuals after ${S.round - 1 + (S.added ? 1 : 0)} tree${S.round - 1 + (S.added ? 1 : 0) === 1 ? '' : 's'}</text>
-    <text class="sub" x="${W - pr}" y="18" text-anchor="end">RMSE ${rmse(S.Fd).toFixed(2)} · dashed = start</text>
+    <text class="sub" x="${W - pr}" y="18" text-anchor="end"><tspan data-title="Training RMSE" data-calc="${attr(rmseTex(S.Fd))}">RMSE ${rmse(S.Fd).toFixed(2)}</tspan>${W < 460 ? '' : ' · dashed = start'}</text>
     <line class="zero" x1="${pl}" x2="${W - pr}" y1="${y0}" y2="${y0}"/>`;
   for (let i = 0; i < N; i++) {
     const cx = pl + bw * (i + .5), w = Math.min(34, bw * .56), v = cur[i], h0 = r0[i] * sc, h = v * sc, dim = inNode && !inNode.has(i) ? ' dim' : '';
     g += `<rect class="ghost${dim}" x="${cx - w / 2}" y="${Math.min(y0, y0 - h0)}" width="${w}" height="${Math.abs(h0)}"/>`;
     g += `<rect class="${v >= 0 ? 'bp' : 'bn'}${dim}" x="${cx - w / 2 + 3}" y="${Math.min(y0, y0 - h)}" width="${w - 6}" height="${Math.max(.5, Math.abs(h))}" rx="2"/>`;
-    g += `<text class="val ${v >= 0 ? 'cpos' : 'cneg'}${dim}" x="${cx}" y="${v >= 0 ? y0 - Math.abs(h) - 4 : y0 + Math.abs(h) + 11}" style="fill:currentColor">${fmtS(v)}</text>`;
+    g += `<text class="val ${v >= 0 ? 'cpos' : 'cneg'}${dim}" x="${cx}" y="${v >= 0 ? y0 - Math.abs(h) - 4 : y0 + Math.abs(h) + 11}" style="fill:currentColor"${S.busy ? '' : ` data-title="Row ${i + 1}: residual" data-calc="${attr(resTex(i, S.Fd[i]))}"`}>${fmtS(v)}</text>`;
     g += `<text class="lab${i === OUT ? ' olab' : ''}${dim}" x="${cx}" y="${H - 6}">#${i + 1}${i === OUT ? ' !' : ''}</text>`;
   }
   res.innerHTML = g;
@@ -814,6 +849,7 @@ async function addTree() {
 
 /* ---------------- canvas: the ensemble ---------------- */
 const cv = $('#cv'), ctx = cv.getContext('2d');
+MathText.load();
 let CW = 0, CH = 0, DPR = 1;
 const CELLW = 1, CELLH = .6, COLS = 10, ROWS = 10;
 const POS = (() => {
@@ -908,13 +944,11 @@ function drawTree(tr, c, C) {
       rr(x - bw / 2, y - bh / 2, bw, bh, 9); ctx.fillStyle = C.surf; ctx.fill();
       if (leaf) { ctx.fillStyle = n.w >= 0 ? C.posS : C.negS; ctx.fill(); }
       ctx.strokeStyle = hot ? C.acc : leaf ? col : C.lineS; ctx.lineWidth = hot ? 3 : 1.3; ctx.stroke();
-      ctx.font = `700 ${fs}px 'JetBrains Mono', monospace`;
-      ctx.fillStyle = leaf ? col : C.ink;
-      ctx.fillText(leaf ? fmtS(ETA * n.w, 2) : `${FEATS[n.f].name}<${fmtT(n.thr)}`, x, two ? y - fs * .45 : y);
-      if (two) {
-        ctx.font = `500 ${fs * .8}px 'JetBrains Mono', monospace`; ctx.fillStyle = C.muted;
-        ctx.fillText(leaf ? `n=${n.n} · w ${fmtS(n.w, 1)}` : `n=${n.n} · gain ${n.gain.toFixed(0)}`, x, y + fs * .75);
-      }
+      MathText.draw(ctx, leaf ? fmtS(ETA * n.w, 2) : `${FEATS[n.f].name}$<${fmtT(n.thr)}$`, x, two ? y - fs * .45 : y,
+        { size: fs, align: 'center', color: leaf ? col : C.ink, base: `700 ${fs}px 'JetBrains Mono', monospace` });
+      if (two) MathText.draw(ctx, leaf ? `$n = ${n.n}$ · $w = ${tS(n.w, 1)}$` : `$n = ${n.n}$ · gain ${n.gain.toFixed(0)}`, x, y + fs * .75,
+        { size: fs * .8, align: 'center', color: C.muted, base: `500 ${fs * .8}px 'JetBrains Mono', monospace` });
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     }
   }
   ctx.globalAlpha = 1;
@@ -968,8 +1002,7 @@ function drawResidualLines(P, C) {
 function drawRunning(P, C) {
   if (!S.cum) return;
   const lo = S.wfLo, hi = S.wfHi, Yv = v => P.y1 - (v - lo) / (hi - lo) * (P.y1 - P.y0);
-  ctx.font = `600 12px 'Space Grotesk', sans-serif`; ctx.fillStyle = C.ink; ctx.textAlign = 'left';
-  ctx.fillText(`Running prediction = base + Σ η·(leaf weight)`, P.x0, P.top + 22);
+  MathText.draw(ctx, `Running prediction $\\hat{y} = ${BASE.toFixed(1)} + \\sum \\eta\\, w_t$`, P.x0, P.top + 18, { size: 13, color: C.ink, base: `600 13px 'Space Grotesk', sans-serif` });
   ctx.font = `500 10.5px 'JetBrains Mono', monospace`; ctx.fillStyle = C.muted; ctx.textAlign = 'right';
   ctx.fillText(hi.toFixed(0), P.x0 - 8, P.y0 + 4); ctx.fillText(lo.toFixed(0), P.x0 - 8, P.y1 + 4);
   ctx.setLineDash([3, 3]); ctx.strokeStyle = C.lineS; ctx.lineWidth = 1;
@@ -986,8 +1019,7 @@ function drawRunning(P, C) {
     ctx.beginPath(); ctx.moveTo(nx, py); ctx.lineTo(nx, ny === py ? py - .5 : ny); ctx.stroke();
     run += c; px = nx; py = ny;
   }
-  ctx.textAlign = 'left'; ctx.font = `700 22px 'JetBrains Mono', monospace`; ctx.fillStyle = C.acc;
-  ctx.fillText(`ŷ ${S.total.toFixed(1)}`, P.x1 + 14, clamp(py + 8, P.y0 + 10, P.y1));
+  MathText.draw(ctx, `$\\hat{y}$ ${S.total.toFixed(1)}`, P.x1 + 14, clamp(py, P.y0 + 2, P.y1 - 8), { size: 22, color: C.acc, base: `700 22px 'JetBrains Mono', monospace` });
 }
 
 /* ---------------- sound: shared engine in ../shared/sound.js ---------------- */
@@ -1069,13 +1101,50 @@ function draw() {
       let h = '';
       for (let q = 0; q < p.length - 1 && q < tr.prog - 1; q++) {
         const n = p[q], v = S.newRow[n.f], yes = v < n.thr;
-        h += `<span>${FEATS[n.f].name} = ${v} ${yes ? '&lt;' : '≥'} ${fmtT(n.thr)} → ${yes ? 'yes' : 'no'}</span>`;
+        h += `<span>${FEATS[n.f].name} $= ${v} ${yes ? '<' : '\\ge'} ${fmtT(n.thr)}$ → ${yes ? 'yes' : 'no'}</span>`;
       }
       if (tr.prog >= p.length) { const lf = p[p.length - 1]; h += `<span class="${lf.w >= 0 ? 'lp' : 'ln'}">leaf → adds ${fmtS(ETA * lf.w, 2)}</span>`; }
-      $('#log').innerHTML = h;
+      $('#log').innerHTML = h; typeset($('#log'));
     }
   }
-  if (S.stage === 'predict' && S.balls.length) setCount(`${S.total.toFixed(1)}<small>ŷ so far</small>`);
+  if (S.stage === 'predict' && S.balls.length) setCount(`${S.total.toFixed(1)}<small>prediction so far</small>`);
+  hoverRegions(V);
+}
+// canvas hovers: a tree shows what it adds for the new row (or its size); the bottom chart shows its key number
+let HT = null;
+function hoverRegions(V) {
+  if (!HT) { if (!window.MathTips) return; HT = MathTips.hits(cv); }
+  HT.clear();
+  // while the camera flies the picture moves under a still pointer: drop the tooltip rather than show a stale one
+  if (S.busy) { if (HT.hovered) cv.dispatchEvent(new MouseEvent('mouseleave')); return; }
+  const PH = panelH();
+  HT.rect('trees', 0, 0, CW, CH - PH, treeHTML, (mx, my) => {
+    for (let i = 0; i < S.trees.length; i++) {
+      if (!S.trees[i].appear) continue;
+      const c = cellScreen(i, V); if (mx >= c.sx && mx <= c.sx + c.sw && my >= c.sy && my <= c.sy + c.sh) return i;
+    }
+    return null;
+  });
+  if (S.panelK > .5) {
+    const P = panelGeom();
+    if (S.stage === 'boost') HT.rect('row7', P.x0, P.top, CW - P.x0, PH, () => {
+      const k = Math.min(S.shown, S.hist.length - 1);
+      return MathTips.calcHTML(`Row 7 after ${k} trees`, `r_7 = 25 - \\hat{y}_7 = 25 - ${(Y[OUT] - S.hist[k][OUT]).toFixed(1)} = ${tS(S.hist[k][OUT])}`, 'The thick line: row 7’s residual after each tree. The thin lines are the other nine rows.');
+    });
+    else if (S.cum) HT.rect('total', P.x0, P.top, CW - P.x0, PH, () => {
+      const got = S.contrib.filter((c, k) => S.landed[k]), n = got.length;
+      return MathTips.calcHTML(`Running prediction after ${n} tree${n === 1 ? '' : 's'}`, `\\hat{y} = ${BASE.toFixed(1)} + \\sum \\eta\\, w_t = ${BASE.toFixed(1)} ${tP(sum(got), 2)} = ${S.total.toFixed(1)}`, 'Each step is one tree’s $\\eta\\,w$: green pushes the prediction up, red pulls it down.');
+    });
+  }
+}
+function treeHTML(i) {
+  const tr = S.trees[i], name = i < NHAND ? `Tree ${i + 1} (yours)` : `Tree ${i + 1}`;
+  if (S.stage === 'predict' && tr.used && tr.path) {
+    const lf = tr.path[tr.path.length - 1];
+    const steps = tr.path.slice(0, -1).map(n => `\\text{${FEATS[n.f].name}} = ${S.newRow[n.f]} ${S.newRow[n.f] < n.thr ? '<' : '\\ge'} ${fmtT(n.thr)}`);
+    return MathTips.calcHTML(`${name} adds ${fmtS(ETA * lf.w, 2)}`, `\\begin{gathered} ${steps.join(' \\\\ ')}${steps.length ? ' \\\\ ' : ''} \\eta\\, w = 0.3 \\times ${tQ(lf.w, 2)} = ${tS(ETA * lf.w, 2)} \\end{gathered}`);
+  }
+  return MathTips.calcHTML(name, '', `Fit to the residuals left by ${i > 1 ? `trees 1–${i}` : i ? 'tree 1' : 'the base score'}. ${tr.nLeaves} leaves${tr.left ? `; the root splits on ${FEATS[tr.f].name} $< ${fmtT(tr.thr)}$ with gain ${tr.gain.toFixed(1)}` : ''}.`);
 }
 function setCount(h) { const el = $('#count'); if (el.innerHTML !== h) el.innerHTML = h; }
 function caption(t) { $('#cap').textContent = t; }

@@ -72,7 +72,7 @@ a.btn{text-decoration:none;display:inline-block}
 .toggle button.on{background:var(--accent-soft);color:var(--accent);box-shadow:0 0 14px rgba(110,231,255,.18)}
 .kbig{display:flex;align-items:center;gap:10px;margin:2px 0 12px;flex-wrap:wrap}
 .kbig b{font:700 30px var(--mono);color:var(--accent);text-shadow:0 0 18px rgba(110,231,255,.5);min-width:2ch;text-align:center}
-.kbig span{color:var(--muted);font-size:14px}
+.kbig>span{color:var(--muted);font-size:14px}
 .sizes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .sizes span{font:700 12px var(--mono);padding:3px 9px;border-radius:8px;border:1px solid currentColor;background:rgba(255,255,255,.03)}
 .callout{border:1px solid rgba(255,196,107,.35);background:rgba(255,196,107,.07);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.5;color:#ffe2b0}
@@ -155,8 +155,8 @@ a.btn{text-decoration:none;display:inline-block}
 </header>
 
 <main class="layout">
-  <section class="card" id="ctrl"></section>
-  <section class="card" id="tableCard">
+  <section class="card" id="ctrl" data-im></section>
+  <section class="card" id="tableCard" data-im>
     <div class="card-h"><h2 id="tblTitle">The 10 cities</h2><span class="muted small" id="tblSub"></span></div>
     <div class="tbl-wrap"><table id="tbl"></table></div>
   </section>
@@ -192,19 +192,19 @@ a.btn{text-decoration:none;display:inline-block}
 </main>
 
 <script>window.MATH_TIPS = {
- zi: { name: 'Shadow z', def: 'Where city i’s shadow lands on the screen, measured from the centre. In R this is the score, pr$x.' },
- phi1: { name: 'Screen direction φ₁', def: 'How far the screen leans along EDUC. Together with φ₂ it is the screen’s direction; R calls these the loadings, pr$rotation.' },
- phi2: { name: 'Screen direction φ₂', def: 'How far the screen leans along WWDRK. φ₁² + φ₂² = 1 keeps the direction one unit long.' },
- xi1: { name: 'City i’s EDUC', def: 'City i’s EDUC, scaled and then centred, so 0 is the average city.' },
- xi2: { name: 'City i’s WWDRK', def: 'City i’s WWDRK, scaled and then centred.' },
+ zi: { name: 'Shadow $z_i$', def: 'Where city $i$’s shadow lands on the screen, measured from the centre. In R this is the score, pr&#36;x.' },
+ phi1: { name: 'Screen direction $\\phi_1$', def: 'How far the screen leans along EDUC. Together with $\\phi_2$ it is the screen’s direction; R calls these the loadings, pr&#36;rotation.' },
+ phi2: { name: 'Screen direction $\\phi_2$', def: 'How far the screen leans along WWDRK. $\\phi_1^2 + \\phi_2^2 = 1$ keeps the direction one unit long.' },
+ xi1: { name: 'City $i$’s EDUC, $x_{i1}$', def: 'City $i$’s EDUC, scaled and then centred, so 0 is the average city.' },
+ xi2: { name: 'City $i$’s WWDRK, $x_{i2}$', def: 'City $i$’s WWDRK, scaled and then centred.' },
  kept: { name: 'Spread kept', def: 'The average squared distance of the shadows from the centre (the variance of the shadows). Every planet counts, and a shadow twice as far out counts four times.' },
- n: { name: 'Number of cities n', def: 'How many planets cast a shadow.', val: 'n = 10 in step 2' },
- di: { name: 'Distance from centre d', def: 'How far planet i is from the centre of the cloud. Turning the screen never changes it.' },
- ri: { name: 'Distance to the screen r', def: 'How far planet i floats off the screen: the part of the planet that its shadow cannot show.' },
- pve: { name: 'Proportion of variance explained', def: 'Share of the total spread that PC m keeps.' },
- lamm: { name: 'Spread kept by PC m', def: 'The spread of the shadows on PC m. Mathematically, the m-th eigenvalue.' },
- lam1: { name: 'Spread kept by PC1', def: 'The largest: PC1 keeps the most.' },
- lamp: { name: 'Spread kept by the last PC', def: 'The smallest. Adding all of them gives the total spread.' },
+ n: { name: 'Number of cities $n$', def: 'How many planets cast a shadow.', val: '$n = 10$ in step 2' },
+ di: { name: 'Distance from centre $d_i$', def: 'How far planet $i$ is from the centre of the cloud. Turning the screen never changes it.' },
+ ri: { name: 'Distance to the screen $r_i$', def: 'How far planet $i$ floats off the screen: the part of the planet that its shadow cannot show.' },
+ pve: { name: 'Proportion of variance explained, $\\text{PVE}_m$', def: 'Share of the total spread that PC $m$ keeps.' },
+ lamm: { name: 'Spread kept by PC $m$, $\\lambda_m$', def: 'The spread of the shadows on PC $m$. Mathematically, the $m$-th eigenvalue.' },
+ lam1: { name: 'Spread kept by PC1, $\\lambda_1$', def: 'The largest: PC1 keeps the most.' },
+ lamp: { name: 'Spread kept by the last PC, $\\lambda_p$', def: 'The smallest. Adding all of them gives the total spread.' },
 };</script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="../shared/math.js"></script>
@@ -213,6 +213,7 @@ a.btn{text-decoration:none;display:inline-block}
 <script src="../shared/code.js"></script>
 <script src="../shared/pollution.js"></script>
 <script src="../shared/unsup.js"></script>
+<script src="../shared/mathtext.js"></script>
 <script>
 (() => {
 'use strict';
@@ -224,6 +225,18 @@ const f2 = v => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2);
 const pct = v => (v * 100).toFixed(1) + '%';
 const TAU = Math.PI * 2, DEG = 180 / Math.PI;
 const range = n => Array.from({ length: n }, (_, i) => i);
+const MINUS = String.fromCharCode(8722);                // the typographic minus of a signed number
+const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const calc = (shown, title, tex, note) => `<span data-title="${attr(title)}" data-calc="${attr(tex)}"${note ? ` data-note="${attr(note)}"` : ''}>${shown}</span>`;
+const typeset = el => { if (window.MathTips) MathTips.render(el); };
+const pq = v => v < 0 ? `(${f2(v)})` : f2(v);          // a factor inside a product: (−0.50)
+// a sum of products a·x + b·y + …, each later term with its own sign: 0.71 × 0.64 − 0.52 × (−0.82)
+const lin = terms => terms.map(([a, x], k) => `${k ? (a < 0 ? '- ' : '+ ') + f2(Math.abs(a)) : f2(a)} \\times ${pq(x)}`).join(' ');
+const pctT = v => (v * 100).toFixed(1) + '\\%';          // a percentage inside TeX
+// spread kept by a screen: the variance of the shadows, as a share of the total spread
+function spreadTex(v, tot, n) {
+  return `\\begin{gathered} \\tfrac{1}{${n - 1}} \\textstyle\\sum_i z_i^2 = \\frac{${(v * (n - 1)).toFixed(2)}}{${n - 1}} = ${v.toFixed(2)} \\\\ \\frac{${v.toFixed(2)}}{${tot.toFixed(2)}} = ${pctT(v / tot)} \\text{ of the total} \\end{gathered}`;
+}
 const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const norm3 = a => { const l = Math.hypot(...a); return a.map(v => v / l); };
@@ -365,6 +378,7 @@ Code.mount('#code', {
 
 /* ---------------- canvas helpers ---------------- */
 const cv = $('#cv'), ctx = cv.getContext('2d');
+MathText.load();
 let W = 0, H = 0, DPR = 1;
 function resize() {
   const r = cv.getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1);
@@ -378,11 +392,13 @@ function beam(x1, y1, x2, y2, col, w, a) {
   [[w * 7, .06], [w * 3.5, .14], [w * 1.6, .35], [w, 1]].forEach(([lw, al]) => { ctx.globalAlpha = al * a; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); });
   ctx.restore();
 }
+// a label on a dark pill; maths inside $…$ is set in KaTeX's fonts. Returns its box (for hover regions).
 function label(text, x, y, colr, align = 'left', size = 12) {
-  ctx.font = `700 ${size}px JetBrains Mono, monospace`; const w = ctx.measureText(text).width + 12;
+  const o = { size, base: `700 ${size}px JetBrains Mono, monospace` }, w = MathText.width(ctx, text, o) + 12;
   const x0 = clamp(align === 'left' ? x : align === 'right' ? x - w : x - w / 2, 4, Math.max(4, W - w - 4));
   ctx.fillStyle = 'rgba(6,8,22,.88)'; roundRect(x0, y - 11, w, 22, 6); ctx.fill();
-  ctx.fillStyle = colr; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(text, x0 + 6, y + 1);
+  MathText.draw(ctx, text, x0 + 6, y + 1, Object.assign({ color: colr }, o));
+  return { x: x0, y: y - 11, w, h: 22 };
 }
 // stacked meter: segs = [{v, col, lab}] out of total
 function meter(x, y, w, segs, total, title) {
@@ -399,7 +415,12 @@ function meter(x, y, w, segs, total, title) {
   segs.forEach(s => { const t = `${s.lab} ${pct(s.v / total)}`; ctx.fillStyle = s.col; ctx.fillText(t, tx, by + 17); tx += ctx.measureText(t).width + 10; });
   const lost = total - segs.reduce((a, s) => a + s.v, 0);
   if (lost / total > .001 && tx < bx + bw - 90) { ctx.textAlign = 'right'; ctx.fillStyle = '#ff9ec4'; ctx.fillText(`lost ${pct(lost / total)}`, bx + bw, by + 17); }
+  // hover: each share as the arithmetic behind it
+  if (HT) HT.rect('meter:' + title, x, y, w, 66, () => MathTips.calcHTML(title.charAt(0) + title.slice(1).toLowerCase(),
+    `\\begin{gathered} ${segs.map(s => `\\text{${s.lab}}: \\frac{${s.v.toFixed(2)}}{${total.toFixed(2)}} = ${pctT(s.v / total)}`).join(' \\\\ ')} \\end{gathered}`,
+    `Each part is the variance of the shadows on that direction; ${total.toFixed(2)} is the total spread of the ${S.stage === 'spin' ? '10 planets' : '60 cities'} over ${S.stage === 'spin' ? '2' : '3'} scaled columns.`));
 }
+let HT = null;   // canvas hover regions (MathTips.hits), rebuilt every frame
 function placeLabels(items, avoid = []) {
   ctx.font = '700 12px JetBrains Mono, monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   const boxes = avoid.slice();
@@ -598,7 +619,7 @@ function drawScene(t, sc) {
     ctx.lineWidth = 3; seg(ox, oy, fx, fy, zc, []);
     const ux = Math.sign(z || 1) * c, uy = -Math.sign(z || 1) * s, vx = (px - fx) / (Math.hypot(px - fx, py - fy) || 1), vy = (py - fy) / (Math.hypot(px - fx, py - fy) || 1), q = 8;
     ctx.lineWidth = 1.2; ctx.setLineDash([]); ctx.strokeStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(fx - ux * q, fy - uy * q); ctx.lineTo(fx - ux * q + vx * q, fy - uy * q + vy * q); ctx.lineTo(fx + vx * q, fy + vy * q); ctx.stroke();
-    ctx.globalAlpha = .9; ctx.font = '700 13px JetBrains Mono, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.globalAlpha = .9; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     // each letter tries spots beside its side of the triangle (outside first, then inside, then further along it) and
     // takes the first that is clear of every planet and of the letters already placed; a side too short to read is left unlabelled
     const gx = (ox + fx + px) / 3, gy = (oy + fy + py) / 3, planets = sc.pts.map(([a, b]) => [L.cx + a * L.s, L.cy - b * L.s]), taken = [];
@@ -610,13 +631,16 @@ function drawScene(t, sc) {
         if (planets.some(([a, b]) => Math.hypot(a - tx, b - ty) < sc.R + 9) || taken.some(([a, b]) => Math.hypot(a - tx, b - ty) < 18)) continue;
         taken.push([tx, ty]); TAGS.push({ x: tx - 8, y: ty - 9, w: 16, h: 18 });
         ctx.fillStyle = 'rgba(4,6,16,.75)'; ctx.beginPath(); ctx.arc(tx, ty, 8.5, 0, TAU); ctx.fill();
-        ctx.fillStyle = col; ctx.fillText(t, tx, ty + .5); return;
+        MathText.draw(ctx, `$${t}$`, tx, ty, { size: 14, color: col, align: 'center' }); return;
       }
     };
     TAGS.length = 0;
     tag('z', ox, oy, fx, fy, zc); tag('r', fx, fy, px, py, '#ff9ec4'); tag('d', ox, oy, px, py, '#ffffff');
     ctx.restore();
-    label(`#${sc.ids[kk] + 1}: d² ${(x * x + y * y).toFixed(2)} = z² ${(z * z).toFixed(2)} + r² ${(r * r).toFixed(2)}`, W - 12, 92, '#c9d0f5', 'right');
+    const tb = label(`#${sc.ids[kk] + 1}: $d^2 = z^2 + r^2$, $${(x * x + y * y).toFixed(2)} = ${(z * z).toFixed(2)} + ${(r * r).toFixed(2)}$`, W - 12, 92, '#c9d0f5', 'right', 12.5);
+    if (HT) HT.rect('tri' + kk, tb.x, tb.y, tb.w, tb.h, () => MathTips.calcHTML(`Pythagoras for planet #${sc.ids[kk] + 1}`,
+      `\\begin{gathered} z = \\phi_1 x_{1} + \\phi_2 x_{2} = ${lin([[c, x], [s, y]])} = ${f2(z)} \\\\ d^2 = ${pq(x)}^2 + ${pq(y)}^2 = ${(x * x + y * y).toFixed(2)} \\\\ r^2 = d^2 - z^2 = ${(x * x + y * y).toFixed(2)} - ${(z * z).toFixed(2)} = ${(r * r).toFixed(2)} \\end{gathered}`,
+      'Turning the screen moves $z$ and $r$, never $d$.'));
   } else { sc.triK = -1; TAGS.length = 0; }
   if (sc.centre) { FX.glow(ctx, L.cx, L.cy, 40, C1, .9); label(sc.centre, L.cx + 14, L.cy + 18, C1); }
   if (sc.ids) placeLabels(sc.pts.map(([x, y], k) => ({ x: L.cx + x * L.s, y: L.cy - y * L.s, t: '#' + (sc.ids[k] + 1), on: S.hover === sc.ids[k] })), [{ x: 0, y: 0, w: 320, h: 84 }, ...(sc.triK >= 0 ? TAGS : [])]);
@@ -634,7 +658,9 @@ function drawStrip(L, sc, p2) {
   ctx.font = '700 10.5px JetBrains Mono, monospace'; ctx.fillStyle = '#aab3dc'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
   const c = Math.cos(sc.th), s = Math.sin(sc.th), good = sc.found || sc.near;
   if (sc.bars) {
-    ctx.fillText(narrow ? 'EACH PLANET' : 'EACH PLANET: z² + r² = d² (fixed)', 16, H - L.strip + 9);
+    if (narrow) ctx.fillText('EACH PLANET', 16, H - L.strip + 9);
+    else MathText.draw(ctx, 'EACH PLANET: $z^2 + r^2 = d^2$ (FIXED)', 16, H - L.strip + 15, { size: 10.5, color: '#aab3dc', base: '700 10.5px JetBrains Mono, monospace' });
+    ctx.textBaseline = 'top';
     const d2 = sc.pts.map(([x, y]) => x * x + y * y), mx = Math.max(...d2), bw = (split - 30) / sc.pts.length;
     sc.pts.forEach(([x, y], k) => {
       const z2 = (c * x + s * y) ** 2, bx = 16 + k * bw, hh = (y0 - 14 - y1) * d2[k] / mx, base = y0 - 14, hz = hh * z2 / d2[k];
@@ -642,6 +668,7 @@ function drawStrip(L, sc, p2) {
       ctx.fillStyle = p2 > 0 ? sc.colB : 'rgba(255,111,168,.85)'; ctx.globalAlpha = p2 > 0 ? .4 + .6 * p2 : 1; ctx.fillRect(bx + 2, base - hh, bw - 5, hh - hz); ctx.globalAlpha = 1;
       if (S.hover === sc.ids[k] || sc.triK === k) { ctx.strokeStyle = '#fff'; ctx.strokeRect(bx + 1.5, base - hh - .5, bw - 4, hh + 1); }
       ctx.fillStyle = '#8e97bd'; ctx.font = '600 9.5px JetBrains Mono, monospace'; ctx.textAlign = 'center'; ctx.fillText('#' + (sc.ids[k] + 1), bx + bw / 2, base + 2);
+      if (HT) HT.rect('bar' + k, bx, base - hh, bw, hh + 14, () => MathTips.calcHTML(`Planet #${sc.ids[k] + 1}`, `z^2 + r^2 = ${z2.toFixed(2)} + ${(d2[k] - z2).toFixed(2)} = ${d2[k].toFixed(2)} = d^2`, 'The coloured part is its shadow squared, $z^2$; the pink part is $r^2$, what this screen misses.'));
     });
   }
   const x0 = split + 26, x1 = W - 18, X = d => x0 + d / 180 * (x1 - x0), Y = v => y0 - 12 - v / sc.total * (y0 - 12 - y1);
@@ -786,7 +813,7 @@ const VIEWS = {
   best:   { name: 'Best wall', q: () => camLook(PCV(2), PCV(0)), why: `You look along PC3, so the wall shows PC1 and PC2. Only PC3’s ${pct(PVE3[2])} hides in depth: this is the flattest side of the pancake. The map in step 5 does the same with 16 columns.` },
   along1: { name: 'Along PC1', q: () => camLook(PCV(0), PCV(2)), why: `The biggest spread points straight at you, so the cloud looks thin and crowded. The wall shows only PC2 and PC3: ${pct(PVE3[1] + PVE3[2])}. The worst possible view.` },
   along2: { name: 'Along PC2', q: () => camLook(PCV(1), PCV(0)), why: `PC2 points at you, so you lose its ${pct(PVE3[1])}. You still see the long PC1 spread, so the cloud looks wide but too thin.` },
-  orig:   { name: 'EDUC × WWDRK', q: () => camLook([0, 0, 1], [1, 0, 0]), why: `The step 2 view: HOUS points at you. After scaling, each column holds exactly a third of the spread, so dropping any one column keeps ${pct(1 - var3([0, 0, 1]) / TOT3)}, whatever the data. The best wall beats it by mixing all three columns.` },
+  orig:   { name: 'EDUC vs WWDRK', q: () => camLook([0, 0, 1], [1, 0, 0]), why: `The step 2 view: HOUS points at you. After scaling, each column holds exactly a third of the spread, so dropping any one column keeps ${pct(1 - var3([0, 0, 1]) / TOT3)}, whatever the data. The best wall beats it by mixing all three columns.` },
 };
 
 /* ================= step 4: all 16 ================= */
@@ -804,7 +831,7 @@ function drawScree() {
     <filter id="gl" x="-50%" y="-20%" width="200%" height="140%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
   LAMF.forEach((v, k) => {
     const pv = v / tot, on = k < S.keep, sel = k === S.pc;
-    s += `<g class="bar" data-pc="${k}" style="opacity:${on ? 1 : .35};--k:${k}">
+    s += `<g class="bar" data-pc="${k}" style="opacity:${on ? 1 : .35};--k:${k}" data-title="PC${k + 1} keeps ${pct(pv)}" data-calc="${attr(`\\text{PVE}_{${k + 1}} = \\frac{\\lambda_{${k + 1}}}{\\lambda_1 + \\cdots + \\lambda_{16}} = \\frac{${v.toFixed(2)}}{${tot.toFixed(0)}} = ${pctT(pv)}`)}" data-note="${attr(`$\\lambda_{${k + 1}}$ is the variance of the 60 cities’ PC${k + 1} shadows; the 16 scaled columns have variance 1 each, so the total is 16. Click to see what PC${k + 1} is made of.`)}">
       <rect x="${X(k) - bw * .5}" y="${T}" width="${bw}" height="${h - T - B}" fill="transparent"/>
       <rect x="${X(k) - bw * .32}" y="${Y(pv)}" width="${bw * .64}" height="${Y(0) - Y(pv)}" rx="4" fill="${on ? 'url(#gk)' : 'rgba(170,185,255,.4)'}" ${on ? 'filter="url(#gl)"' : ''} ${sel ? 'stroke="#fff" stroke-width="2"' : ''}/>
       <text class="bl" x="${X(k)}" y="${Y(pv) - 6}" fill="${on ? '#6ee7ff' : '#8e97bd'}">${bw > 30 ? pct(pv) : ''}</text>
@@ -819,8 +846,9 @@ function drawScree() {
   $('#ldTitle').textContent = `What PC${S.pc + 1} is made of · click any bar to see another PC`;
   $('#loadings').innerHTML = P.cols.map((_, j) => ({ j, v: ld[j] })).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).map(({ j, v }) => {
     const wv = Math.abs(v) / mx * 50;
-    return `<div class="ld"><span>${SHORT[j]}</span><div class="tr"><i style="${v >= 0 ? `left:50%;width:${wv}%;background:#ff6fa8` : `right:50%;width:${wv}%;background:#5b8cff`}"></i></div><b>${v >= 0 ? '+' : ''}${v.toFixed(2)}</b></div>`;
+    return `<div class="ld"><span>${SHORT[j]}</span><div class="tr"><i style="${v >= 0 ? `left:50%;width:${wv}%;background:#ff6fa8` : `right:50%;width:${wv}%;background:#5b8cff`}"></i></div><b>${calc((v >= 0 ? '+' : MINUS) + Math.abs(v).toFixed(2), `PC${S.pc + 1}’s loading on ${SHORT[j]}`, `\\phi_{\\text{${SHORT[j]}},${S.pc + 1}} = ${v.toFixed(2)}, \\quad \\phi^2 = ${pctT(v * v)}`, `The 16 squared loadings add up to 1, so ${SHORT[j]} makes up ${pct(v * v)} of PC${S.pc + 1}’s recipe. In R: pr&#36;rotation.`)}</b></div>`;
   }).join('');
+  typeset($('#loadings'));
 }
 $('#screeSvg').addEventListener('click', e => { const g = e.target.closest('[data-pc]'); if (!g) return; S.pc = +g.dataset.pc; Sound.select(); drawScree(); renderCtrl(); });
 
@@ -934,7 +962,7 @@ function tooltip(i, x, y, j) {
   ctx.fillStyle = 'rgba(9,11,28,.95)'; ctx.strokeStyle = 'rgba(110,231,255,.45)'; ctx.lineWidth = 1; roundRect(bx, by, w, h, 8); ctx.fill(); ctx.stroke();
   ctx.textAlign = 'left'; ctx.textBaseline = 'top'; lines.forEach((l, k) => { ctx.fillStyle = k ? '#aab3dc' : '#fff'; ctx.fillText(l, bx + 9, by + 7 + k * 17); });
 }
-const fmtz = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + ' sd ' + (Math.abs(v) < .3 ? '(about average)' : v > 0 ? '(above average)' : '(below average)');
+const fmtz = v => (v >= 0 ? '+' : MINUS) + Math.abs(v).toFixed(1) + ' sd ' + (Math.abs(v) < .3 ? '(about average)' : v > 0 ? '(above average)' : '(below average)');   // a signed number
 function hoverMap(e) {
   if (!BV) return;
   const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
@@ -967,6 +995,8 @@ function placeGuess(e) {
 function frame(t) {
   requestAnimationFrame(frame);
   if (!W || cv.classList.contains('hide')) return;
+  if (!HT && window.MathTips) HT = MathTips.hits(cv);
+  if (HT) HT.clear();
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
   if (S.stage === 'spin') drawScene(t, spinScene(t));
   else if (S.stage === 'three') { if (S.p3 === 'pick2' || S.p3 === 'leaving') drawScene(t, residualScene(t)); else draw3(t); }
@@ -1008,7 +1038,7 @@ function renderTable() {
   if (!big) {
     $('#tblSub').textContent = 'hover a row or a planet';
     h += '<th>EDUC<small>school years</small></th><th>WWDRK<small>% white collar</small></th>' + (S.found ? '<th>PC1<small>shadow</small></th>' : '') + (S.pc2 != null ? '<th>PC2<small>shadow</small></th>' : '');
-    rows = HAND.map((i, k) => `<tr data-i="${i}"><td class="idx">#${i + 1}</td><td>${P.rows[i][iE]}</td><td>${P.rows[i][iW]}</td>${S.found ? `<td class="pc">${f2(scores2(k)[0])}</td>` : ''}${S.pc2 != null ? `<td class="pc">${f2(scores2(k)[1])}</td>` : ''}</tr>`);
+    rows = HAND.map((i, k) => `<tr data-i="${i}"><td class="idx">#${i + 1}</td><td>${P.rows[i][iE]}</td><td>${P.rows[i][iW]}</td>${S.found ? `<td class="pc">${shadowCell(k, 0)}</td>` : ''}${S.pc2 != null ? `<td class="pc">${shadowCell(k, 1)}</td>` : ''}</tr>`);
   } else if (st === 'three') {
     $('#tblSub').textContent = '★ = the 10 from step 2';
     h += '<th>EDUC</th><th>WWDRK</th><th>HOUS<small>% sound housing</small></th>';
@@ -1018,14 +1048,34 @@ function renderTable() {
     $('#tblSub').textContent = st === 'map' && S.mode === 'land' ? `real ${SHORT[j]} vs what the map says` : 'each city’s shadows on PC1 and PC2';
     if (st === 'map' && S.mode === 'land') {
       h += `<th>${SHORT[j]}<small>real</small></th><th>${SHORT[j]}<small>map says</small></th>` + (g ? '<th>Cluster</th>' : '');
-      rows = range(N).map(i => `<tr data-i="${i}" class="${HAND.includes(i) ? 'hand' : ''}"><td class="idx">#${i + 1}</td><td>${f2(Z[i][j])}</td><td class="pc">${f2(height(j, PF.x[i][0], PF.x[i][1]))}</td>${g ? `<td><span class="gpill" style="color:${PAL[g[i] - 1]}"><i class="dot" style="background:currentColor"></i>${g[i]}</span></td>` : ''}</tr>`);
+      rows = range(N).map(i => `<tr data-i="${i}" class="${HAND.includes(i) ? 'hand' : ''}"><td class="idx">#${i + 1}</td><td>${calc(f2(Z[i][j]), `City #${i + 1}: scaled ${SHORT[j]}`, `z = \\frac{x - \\bar{x}}{s} = \\frac{${P.rows[i][j]} - ${SC.center[j].toFixed(2)}}{${SC.sd[j].toFixed(2)}} = ${f2(Z[i][j])}`)}</td><td class="pc">${calc(f2(height(j, PF.x[i][0], PF.x[i][1])), `City #${i + 1}: what the map says about ${SHORT[j]}`, `\\phi_{1} z_{1} + \\phi_{2} z_{2} = ${lin([[PF.rotation[j][0], PF.x[i][0]], [PF.rotation[j][1], PF.x[i][1]]])} = ${f2(height(j, PF.x[i][0], PF.x[i][1]))}`, `$z_1, z_2$: the city’s PC1 and PC2 shadows; $\\phi_1, \\phi_2$: ${SHORT[j]}’s loadings. The height of ${SHORT[j]}’s hill under the city.`)}</td>${g ? `<td><span class="gpill" style="color:${PAL[g[i] - 1]}"><i class="dot" style="background:currentColor"></i>${g[i]}</span></td>` : ''}</tr>`);
     } else {
       h += '<th>PC1<small>shadow</small></th><th>PC2<small>shadow</small></th>' + (g ? '<th>Cluster</th>' : '');
-      rows = range(N).map(i => `<tr data-i="${i}" class="${HAND.includes(i) ? 'hand' : ''}"><td class="idx">#${i + 1}</td>${[0, 1].map(c => `<td class="pc">${f2(PF.x[i][c])}</td>`).join('')}${g ? `<td><span class="gpill" style="color:${PAL[g[i] - 1]}"><i class="dot" style="background:currentColor"></i>${g[i]}</span></td>` : ''}</tr>`);
+      rows = range(N).map(i => `<tr data-i="${i}" class="${HAND.includes(i) ? 'hand' : ''}"><td class="idx">#${i + 1}</td>${[0, 1].map(c => `<td class="pc">${fullShadow(i, c)}</td>`).join('')}${g ? `<td><span class="gpill" style="color:${PAL[g[i] - 1]}"><i class="dot" style="background:currentColor"></i>${g[i]}</span></td>` : ''}</tr>`);
     }
   }
   $('#tbl').innerHTML = h + '</tr></thead><tbody>' + rows.join('') + '</tbody>';
+  typeset($('#tbl'));
   markRow(S.hover);
+}
+// step 2's shadow of planet k on PC c: loadings times the centred EDUC and WWDRK (R's PC or the learner's own screen)
+function shadowCell(k, c) {
+  const [x, y] = HC[k], v = scores2(k)[c];
+  let a, b;
+  if (!S.own1) { a = PH.rotation[0][c]; b = PH.rotation[1][c]; }
+  else {
+    const co = Math.cos(S.th), si = Math.sin(S.th), r = PH.rotation;
+    const s1 = Math.sign(co * r[0][0] + si * r[1][0]) || 1, s2 = Math.sign(-si * r[0][1] + co * r[1][1]) || 1;
+    [a, b] = c === 0 ? [s1 * co, s1 * si] : [-s2 * si, s2 * co];
+  }
+  return calc(f2(v), `City #${HAND[k] + 1}: ${S.own1 ? 'your ' : ''}PC${c + 1} shadow`, `z = \\phi_1 x_1 + \\phi_2 x_2 = ${lin([[a, x], [b, y]])} = ${f2(v)}`,
+    '$x_1, x_2$: EDUC and WWDRK, scaled and centred on these 10 cities; $\\phi_1, \\phi_2$: the screen’s direction.');
+}
+// a 60-city PC score: 16 loadings times 16 scaled values; the hover shows the three biggest terms
+function fullShadow(i, c) {
+  const terms = P.cols.map((_, j) => ({ j, t: PF.rotation[j][c] * (Z[i][j] - PF.center[j]) })).sort((a, b) => Math.abs(b.t) - Math.abs(a.t));
+  const top = terms.slice(0, 3).map(o => `\\underbrace{${pq(PF.rotation[o.j][c])} \\times ${pq(Z[i][o.j] - PF.center[o.j])}}_{\\text{${SHORT[o.j]}}}`).join(' + ');
+  return calc(f2(PF.x[i][c]), `City #${i + 1}: PC${c + 1} shadow`, `\\begin{aligned} z &= \\textstyle\\sum_{j=1}^{16} \\phi_{j} x_{j} \\\\ &= ${top} + \\cdots \\\\ &= ${f2(PF.x[i][c])} \\end{aligned}`, `The three biggest of the 16 terms; the other 13 add ${f2(terms.slice(3).reduce((a, o) => a + o.t, 0))}.`);
 }
 function markRow(i) { document.querySelectorAll('#tbl tr.hl').forEach(r => r.classList.remove('hl')); if (i >= 0) { const r = document.querySelector(`#tbl tr[data-i="${i}"]`); if (r) r.classList.add('hl'); } }
 $('#tbl').addEventListener('pointerover', e => { const r = e.target.closest('tr[data-i]'); S.hover = r ? +r.dataset.i : -1; markRow(S.hover); });
@@ -1073,19 +1123,19 @@ function renderCtrl() {
     if (!S.found) {
       h += `<h3>Make the shadows spread</h3>
         <p>Two suns shine straight at the screen, one from each side. Every planet casts a shadow on it. <b>Drag to turn the screen</b> and spread the shadows as far apart as you can.</p>
-        <div class="callout ${S.near ? 'win' : ''}">${S.near ? `<b>That’s the widest!</b> No angle keeps more than ${pct(spinVar(TH_STAR) / TOT2)}. Lock it in.` : `Spread kept now: <b>${pct(spinVar(S.th) / TOT2)}</b>. It is the <b>average squared distance</b> of all 10 shadows from the centre, so every planet counts, not just the two at the ends. The cyan part of each bar below is that planet’s shadow².`}</div>
-        <p class="note">The faint triangle shows one planet’s d, z and r: d² = z² + r². Hover any planet to move it. A big r is also why a far planet’s shadow is blurry.</p>
+        <div class="callout ${S.near ? 'win' : ''}">${S.near ? `<b>That’s the widest!</b> No angle keeps more than ${calc(pct(spinVar(TH_STAR) / TOT2), 'Spread kept by PC1', spreadTex(spinVar(TH_STAR), TOT2, 10))}. Lock it in.` : `Spread kept now: <b>${calc(pct(spinVar(S.th) / TOT2), 'Spread kept by this screen', spreadTex(spinVar(S.th), TOT2, 10))}</b>. It is the <b>average squared distance</b> of all 10 shadows from the centre, so every planet counts, not just the two at the ends. The cyan part of each bar below is that planet’s shadow squared, $z_i^2$.`}</div>
+        <p class="note">The faint triangle shows one planet’s $d$, $z$ and $r$: $d^2 = z^2 + r^2$. Hover any planet to move it. A big $r$ is also why a far planet’s shadow is blurry.</p>
         <div class="row"><button class="btn primary" data-act="lock1s" ${S.busy ? 'disabled' : ''}>Lock in this screen</button><button class="btn ghost sm" data-act="sweep" ${S.busy ? 'disabled' : ''}>Sweep all angles</button><button class="btn ghost sm" data-act="snap" ${S.busy ? 'disabled' : ''}>Show me PC1</button></div>`;
     } else if (S.pc2 == null) {
       const best = spinVar(TH_STAR) / TOT2;
-      h += `<h3>${S.own1 ? 'Your PC1 is locked in' : 'You found PC1'}</h3><p class="found">✓ ${S.own1 ? `Your screen keeps ${pct(spinVar(S.th) / TOT2)}. The best screen, R’s PC1 (dashed), keeps ${pct(best)}.` : `This screen keeps ${pct(best)}: no angle keeps more.`}</p>
+      h += `<h3>${S.own1 ? 'Your PC1 is locked in' : 'You found PC1'}</h3><p class="found">✓ ${S.own1 ? `Your screen keeps ${calc(pct(spinVar(S.th) / TOT2), 'Spread kept by your screen', spreadTex(spinVar(S.th), TOT2, 10))}. The best screen, R’s PC1 (dashed), keeps ${calc(pct(best), 'Spread kept by PC1', spreadTex(spinVar(TH_STAR), TOT2, 10))}.` : `This screen keeps ${calc(pct(best), 'Spread kept by PC1', spreadTex(spinVar(TH_STAR), TOT2, 10), `In R: summary(pr) gives ${pct(best)} as PC1’s proportion of variance.`)}: no angle keeps more.`}</p>
         <p>That direction is ${S.own1 ? '<b>your PC1</b>' : '<b>PC1</b>'}. Each planet’s shadow on it is its <b>PC1 score</b> (new column in the table).</p>
         <p>The pink part of each bar is what PC1 missed. In 2-D only <b>one</b> direction is at right angles to PC1, so there is nothing left to choose.</p>
         <div class="row"><button class="btn primary" data-act="pc2">Add PC2</button>${S.own1 ? '<button class="btn ghost sm" data-act="best1">Turn to R’s PC1</button>' : ''}<button class="btn ghost sm" data-act="unfind">Spin again</button></div>
         <p class="note" style="margin-top:12px">Why can a computer find PC1 instantly? It is an <b>eigenvector</b>. <a href="../eigenvectors/" style="color:var(--accent)">See how →</a></p>`;
     } else {
       const best = spinVar(TH_STAR) / TOT2, mine = spinVar(S.th) / TOT2;
-      h += `<h3>PC2 catches the rest</h3><p class="found">PC1 ${pct(mine)} + PC2 ${pct(1 - mine)} = 100%</p>
+      h += `<h3>PC2 catches the rest</h3><p class="found">$\\text{PC1}\\ ${pctT(mine)} + \\text{PC2}\\ ${pctT(1 - mine)} = 100\\%$</p>
         <p>PC2 sits at right angles to PC1, with its own pair of suns. Its shadows catch exactly the part PC1 lost: every bar is now fully coloured.</p>
         ${S.own1 ? `<p class="note">Your PC1 is not the widest, so your PC2 carries ${pct(1 - mine)}. With R’s PC1 it would carry only ${pct(1 - best)}: PCA puts as much as it can into PC1.</p><div class="row"><button class="btn ghost sm" data-act="best1">Turn to R’s PC1</button></div>` : ''}
         <div class="lbl">Light up</div>
@@ -1097,8 +1147,8 @@ function renderCtrl() {
   else if (st === 'all') {
     h = kick('Step 4 · All 16 columns') + `<h3>Sixteen directions, best first</h3>
       <p>Nobody can turn a screen in 16-D by hand, but the recipe is the same as in 3-D: find the best direction, then the best one at right angles to it, and so on, 16 times.</p>
-      <div class="lbl">Keep the first m PCs</div>
-      <div class="kbig"><button class="btn sm" data-act="keep" data-d="-1" ${S.keep <= 1 ? 'disabled' : ''} aria-label="fewer">−</button><b>${S.keep}</b><button class="btn sm" data-act="keep" data-d="1" ${S.keep >= 16 ? 'disabled' : ''} aria-label="more">+</button><span>keep <b style="color:#ffc46b">${pct(PF.cpve[S.keep - 1])}</b> of the spread</span></div>
+      <div class="lbl">Keep the first $m$ PCs</div>
+      <div class="kbig"><button class="btn sm" data-act="keep" data-d="-1" ${S.keep <= 1 ? 'disabled' : ''} aria-label="fewer">$-$</button><b>${S.keep}</b><button class="btn sm" data-act="keep" data-d="1" ${S.keep >= 16 ? 'disabled' : ''} aria-label="more">$+$</button><span>keep <b style="color:#ffc46b">${calc(pct(PF.cpve[S.keep - 1]), `The first ${S.keep} PC${S.keep > 1 ? 's' : ''}`, `${S.keep > 1 ? `${PF.pve.slice(0, Math.min(S.keep, 3)).map(pctT).join(' + ')}${S.keep > 3 ? ' + \\cdots' : ''} = ` : ''}${pctT(PF.cpve[S.keep - 1])}`, 'The running total of the bars: the gold line.')}</b> of the spread</span></div>
       <p>PC1 alone keeps ${pct(PF.pve[0])}, less than in 2-D or 3-D: these 16 columns point in many different directions. A 2-D picture (PC1 + PC2) still keeps ${pct(PF.cpve[1])}.</p>
       <p>Each PC is a <b>recipe</b> of the 16 columns. <b>Click a bar</b> to read it. PC1 is high in poor, rainy, hot cities with high mortality, and low where schooling and housing are high.</p>
       <div class="row"><button class="btn primary" data-act="go-map">Draw the map →</button></div>`;
@@ -1109,8 +1159,8 @@ function renderCtrl() {
       h += `<h3>Every column is a hill</h3>
         <p>Pick a column. The map turns into a landscape of it: <b style="color:#ff9ec4">pink</b> where the map expects it high, <b style="color:#a9c2ff">blue</b> where low. Its arrow points <b>uphill</b>.</p>
         <div class="cols">${P.cols.map((_, c) => ({ c, v: SHOWN[c] })).sort((a, b) => b.v - a.v).map(({ c, v }) => `<button class="${c === j ? 'on' : ''}" data-act="col" data-v="${c}">${SHORT[c]}<i>${Math.round(v * 100)}%</i></button>`).join('')}</div>
-        <div class="callout">${sh > .55 ? `A steep hill: the map shows <b>${pct(sh)}</b> of how ${SHORT[j]} differs between cities. Hover a city: its real value and the map’s guess are close.` : sh > .25 ? `A gentle slope: the map shows <b>${pct(sh)}</b> of ${SHORT[j]}. Hover cities: the map’s guesses are only roughly right.` : `Almost flat: the map shows only <b>${pct(sh)}</b> of ${SHORT[j]}. Its short arrow is a warning: this map cannot tell you much about ${WORDS[SHORT[j]]}.`}</div>
-        <p class="note">The % on each column is how much of it the 2-D map can show. Long arrows = steep hills. Columns whose arrows point the same way (EDUC, WWDRK, HOUS) tend to be high in the same cities.</p>`;
+        <div class="callout">${(shTxt => sh > .55 ? `A steep hill: the map shows <b>${shTxt}</b> of how ${SHORT[j]} differs between cities. Hover a city: its real value and the map’s guess are close.` : sh > .25 ? `A gentle slope: the map shows <b>${shTxt}</b> of ${SHORT[j]}. Hover cities: the map’s guesses are only roughly right.` : `Almost flat: the map shows only <b>${shTxt}</b> of ${SHORT[j]}. Its short arrow is a warning: this map cannot tell you much about ${WORDS[SHORT[j]]}.`)(calc(pct(sh), `How much of ${SHORT[j]} the map shows`, `\\phi_{1}^2 \\lambda_1 + \\phi_{2}^2 \\lambda_2 = ${pq(PF.rotation[j][0])}^2 \\times ${LAMF[0].toFixed(2)} + ${pq(PF.rotation[j][1])}^2 \\times ${LAMF[1].toFixed(2)} = ${pctT(sh)}`, `$\\phi_1, \\phi_2$ are ${SHORT[j]}’s loadings on PC1 and PC2; scaled, ${SHORT[j]} has variance 1, so this is its share.`))}</div>
+        <p class="note">The % on each column is how much of it the 2-D map can show. Long arrows mean steep hills. Columns whose arrows point the same way (EDUC, WWDRK, HOUS) tend to be high in the same cities.</p>`;
     } else {
       const G = S.game;
       h += `<h3>Where is this city?</h3>`;
@@ -1127,10 +1177,11 @@ function renderCtrl() {
     h += `<div class="lbl">Colour the cities by</div>
       <div class="toggle"><button class="${S.colour === 'none' ? 'on' : ''}" data-act="colour" data-v="none">Nothing</button><button class="${S.colour === 'hcl' ? 'on' : ''}" data-act="colour" data-v="hcl">4 hclust clusters</button><button class="${S.colour === 'km' ? 'on' : ''}" data-act="colour" data-v="km">4 k-means clusters</button></div>
       ${g ? `<div class="sizes">${sizes.map((n, k) => `<span style="color:${PAL[k]}">${k + 1}: ${n} cities</span>`).join('')}</div>
-      <p class="note">${S.colour === 'hcl' ? 'Four groups from hierarchical clustering on all 16 scaled columns (Ward, cut at k = 4), the same recipe as the clustering explainer.' : 'Four groups from the script’s k-means (R, set.seed(1), nstart = 20).'} The groups were found in 16-D; the map only shows them.</p>` : ''}
+      <p class="note">${S.colour === 'hcl' ? 'Four groups from hierarchical clustering on all 16 scaled columns (Ward, cut at $k = 4$), the same recipe as the clustering explainer.' : 'Four groups from the script’s k-means (R, set.seed(1), nstart = 20).'} The groups were found in 16-D; the map only shows them.</p>` : ''}
       <div class="row"><a class="btn ghost sm" href="../hierarchical-clustering/">Clustering explainer</a><a class="btn ghost sm" href="../eigenvectors/">Eigenvectors →</a></div>`;
   }
   $('#ctrl').innerHTML = h;
+  typeset($('#ctrl'));
 }
 function threeCtrl() {
   if (S.p3 === 'pick1') {
@@ -1151,10 +1202,10 @@ function threeCtrl() {
       <div class="callout ${S.near2 ? 'win' : ''}">${S.near2 ? `<b>That’s the widest!</b> PC2 adds ${pct(resVar(BETA) / TOT3)}. Lock it in.` : `This screen adds <b>${pct(resVar(S.alpha) / TOT3)}</b> on top of PC1’s ${pct(V1 / TOT3)}.`}</div>
       <div class="row"><button class="btn primary" data-act="lock2" ${S.busy ? 'disabled' : ''}>Lock in this screen</button><button class="btn ghost sm" data-act="sweep2" ${S.busy ? 'disabled' : ''}>Sweep all angles</button><button class="btn ghost sm" data-act="snap2" ${S.busy ? 'disabled' : ''}>Show me PC2</button></div>`;
     const v1 = V1 / TOT3, v2 = resVar(S.alpha) / TOT3, b2 = resVar(BETA) / TOT3;
-    if (S.pc3 == null) return `<h3>${S.own2 ? 'Your PC2 is locked in' : 'PC2 found'}</h3><p class="found">✓ ${S.own2 ? `Your screen adds ${pct(v2)}. The best screen here (dashed) adds ${pct(b2)}.` : `PC1 ${pct(v1)} + PC2 ${pct(v2)} = ${pct(v1 + v2)}`}</p>
+    if (S.pc3 == null) return `<h3>${S.own2 ? 'Your PC2 is locked in' : 'PC2 found'}</h3><p class="found">✓ ${S.own2 ? `Your screen adds ${pct(v2)}. The best screen here (dashed) adds ${pct(b2)}.` : `$\\text{PC1}\\ ${pctT(v1)} + \\text{PC2}\\ ${pctT(v2)} = ${pctT(v1 + v2)}$`}</p>
       <p>As in step 2, only <b>one</b> direction is left: at right angles to both PC1 and PC2. No choice to make.</p>
       <div class="row"><button class="btn primary" data-act="pc3">Add PC3</button>${S.own2 ? '<button class="btn ghost sm" data-act="best2">Turn to the best PC2</button>' : ''}</div>`;
-    return `<h3>PC3 catches the rest</h3><p class="found">${pct(v1)} + ${pct(v2)} + ${pct(1 - v1 - v2)} = 100%</p>
+    return `<h3>PC3 catches the rest</h3><p class="found">$${pctT(v1)} + ${pctT(v2)} + ${pctT(1 - v1 - v2)} = 100\\%$</p>
       <p>On PC3’s screen the shadows bunch up near the centre: the cloud is a flat <b>pancake</b>, and PC3 is its thickness.</p>
       <div class="lbl">Light up</div>
       <div class="toggle"><button class="${S.light3 === 'pc2' ? 'on' : ''}" data-act="light3" data-v="pc2">PC2’s suns</button><button class="${S.light3 === 'pc3' ? 'on' : ''}" data-act="light3" data-v="pc3">PC3’s suns</button></div>

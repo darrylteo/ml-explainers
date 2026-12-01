@@ -103,15 +103,15 @@ a.btn{text-decoration:none;display:inline-block}
 </header>
 
 <main class="layout">
-  <section class="card" id="ctrl"></section>
-  <section class="card" id="mat"></section>
+  <section class="card" id="ctrl" data-im></section>
+  <section class="card" id="mat" data-im></section>
   <section class="card code" id="code"></section>
   <section class="card stage">
-    <div class="stage-h"><h2 id="stTitle"></h2><p id="stSub"></p></div>
+    <div class="stage-h" data-im><h2 id="stTitle"></h2><p id="stSub"></p></div>
     <div class="stage-b" id="stageB">
-      <div id="intro">
+      <div id="intro" data-im>
         <div class="intro-grid">
-          <div class="icard"><div class="num">1</div><h3>A matrix moves arrows</h3><p>Multiply an arrow by a 2 × 2 matrix and you get a new arrow: usually turned and stretched.</p></div>
+          <div class="icard"><div class="num">1</div><h3>A matrix moves arrows</h3><p>Multiply an arrow by a $2 \times 2$ matrix and you get a new arrow: usually turned and stretched.</p></div>
           <div class="icard"><div class="num">2</div><h3>Some arrows don’t turn</h3><p>A few special directions come out pointing the same way, only longer or shorter. Those are <b>eigenvectors</b>.</p></div>
           <div class="icard"><div class="num">3</div><h3>The stretch is the eigenvalue</h3><p>How much an eigenvector is stretched is its <b>eigenvalue</b>. For a spread matrix it is the spread of the shadows: PCA again.</p></div>
         </div>
@@ -128,25 +128,25 @@ a.btn{text-decoration:none;display:inline-block}
 </main>
 
 <script>window.MATH_TIPS = {
- A: { name: 'Spread matrix A', def: 'The covariance matrix of the 10 cities on EDUC and WWDRK. Diagonal: how spread out each column is. Off-diagonal: how much the two move together.' },
- v: { name: 'Arrow v', def: 'Any direction, one unit long. In PCA it is a candidate screen direction.' },
- vt: { name: 'v transposed', def: 'The same arrow written as a row, so vᵀ A v is a single number.' },
- lam: { name: 'Eigenvalue λ', def: 'The stretch factor: A·v is λ times as long as v and points the same way.' },
- lam1: { name: 'Top eigenvalue λ₁', def: 'The biggest stretch. It equals the spread of the shadows on PC1.' },
- n: { name: 'Number of cities n', def: 'The 10 cities from the PCA explainer.', val: 'n = 10' },
- X: { name: 'Data X', def: 'The 10 cities × 2 columns, scaled and centred: one row per planet.' },
- Xt: { name: 'X transposed', def: 'X turned on its side, so XᵀX adds up the products of the columns.' },
- A11: { name: 'EDUC spread A₁₁', def: 'Top-left entry of A: the variance of EDUC.', val: 'A₁₁ = 1.83' },
- A22: { name: 'WWDRK spread A₂₂', def: 'Bottom-right entry of A: the variance of WWDRK.', val: 'A₂₂ = 0.85' },
- A12: { name: 'Move together A₁₂', def: 'The off-diagonal entries of A (both the same): the covariance of EDUC and WWDRK.', val: 'A₁₂ = A₂₁ = 0.95' },
- zi1: { name: 'EDUC distance zᵢ₁', def: 'How far city i sits from the average EDUC (scaled): + to the right, − to the left. One side of its box.' },
- zi2: { name: 'WWDRK distance zᵢ₂', def: 'How far city i sits from the average WWDRK (scaled): + above, − below. One side of its box.' },
- zi: { name: 'City arrow zᵢ', def: 'City i as an arrow from the centre of the cloud: (zᵢ₁, zᵢ₂).' },
- v1: { name: 'First part v₁', def: 'How far the arrow v goes along EDUC.' },
- v2: { name: 'Second part v₂', def: 'How far the arrow v goes along WWDRK.' },
- lam2: { name: 'Second eigenvalue λ₂', def: 'The smaller stretch. It equals the spread of the shadows on PC2.' },
- vnow: { name: 'Arrow after t pushes', def: 'Where the arrow points after t pushes.' },
- vnext: { name: 'Arrow after one more push', def: 'Multiply by A, then divide by the length so it is one unit long again.' },
+ A: { name: 'Spread matrix $A$', def: 'The covariance matrix of the 10 cities on EDUC and WWDRK. Diagonal: how spread out each column is. Off-diagonal: how much the two move together.' },
+ v: { name: 'Arrow $\\vec{v}$', def: 'Any direction, one unit long. In PCA it is a candidate screen direction.' },
+ vt: { name: '$\\vec{v}$ transposed, $\\vec{v}^{\\top}$', def: 'The same arrow written as a row, so $\\vec{v}^{\\top} A \\vec{v}$ is a single number.' },
+ lam: { name: 'Eigenvalue $\\lambda$', def: 'The stretch factor: $A\\vec{v}$ is $\\lambda$ times as long as $\\vec{v}$ and points the same way.' },
+ lam1: { name: 'Top eigenvalue $\\lambda_1$', def: 'The biggest stretch. It equals the spread of the shadows on PC1.' },
+ n: { name: 'Number of cities $n$', def: 'The 10 cities from the PCA explainer.', val: '$n = 10$' },
+ X: { name: 'Data $X$', def: 'The 10 cities by 2 columns, scaled and centred: one row per planet.' },
+ Xt: { name: '$X$ transposed, $X^{\\top}$', def: '$X$ turned on its side, so $X^{\\top}X$ adds up the products of the columns.' },
+ A11: { name: 'EDUC spread $A_{11}$', def: 'Top-left entry of $A$: the variance of EDUC.', val: '$A_{11} = 1.83$' },
+ A22: { name: 'WWDRK spread $A_{22}$', def: 'Bottom-right entry of $A$: the variance of WWDRK.', val: '$A_{22} = 0.85$' },
+ A12: { name: 'Move together $A_{12}$', def: 'The off-diagonal entries of $A$ (both the same): the covariance of EDUC and WWDRK.', val: '$A_{12} = A_{21} = 0.95$' },
+ zi1: { name: 'EDUC distance $z_{i1}$', def: 'How far city $i$ sits from the average EDUC (scaled): positive to the right, negative to the left. One side of its box.' },
+ zi2: { name: 'WWDRK distance $z_{i2}$', def: 'How far city $i$ sits from the average WWDRK (scaled): positive above, negative below. One side of its box.' },
+ zi: { name: 'City arrow $\\vec{z}_i$', def: 'City $i$ as an arrow from the centre of the cloud: $(z_{i1}, z_{i2})$.' },
+ v1: { name: 'First part $v_1$', def: 'How far the arrow $\\vec{v}$ goes along EDUC.' },
+ v2: { name: 'Second part $v_2$', def: 'How far the arrow $\\vec{v}$ goes along WWDRK.' },
+ lam2: { name: 'Second eigenvalue $\\lambda_2$', def: 'The smaller stretch. It equals the spread of the shadows on PC2.' },
+ vnow: { name: 'Arrow after $t$ pushes, $\\vec{v}_t$', def: 'Where the arrow points after $t$ pushes.' },
+ vnext: { name: 'Arrow after one more push, $\\vec{v}_{t+1}$', def: 'Multiply by A, then divide by the length so it is one unit long again.' },
 };</script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="../shared/math.js"></script>
@@ -155,6 +155,7 @@ a.btn{text-decoration:none;display:inline-block}
 <script src="../shared/code.js"></script>
 <script src="../shared/pollution.js"></script>
 <script src="../shared/unsup.js"></script>
+<script src="../shared/mathtext.js"></script>
 <script>
 (() => {
 'use strict';
@@ -178,15 +179,28 @@ const EANG = EV.map(v => ((Math.atan2(v[1], v[0]) % Math.PI) + Math.PI) % Math.P
 const Av = v => [A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] * v[1]];
 const quad = v => { const a = Av(v); return v[0] * a[0] + v[1] * a[1]; };
 const C1 = '#4dffb4', C2 = '#a78bfa', CV = '#6ee7ff', CA = '#ff6fa8';
+const f2 = v => v.toFixed(2);
+const pq = v => v < 0 ? `(${f2(v)})` : f2(v);         // a factor: (−0.50)
+const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const calc = (shown, title, tex, note) => `<span data-title="${attr(title)}" data-calc="${attr(tex)}"${note ? ` data-note="${attr(note)}"` : ''}>${shown}</span>`;
+// an entry of A: the 10 areas added up, divided by n − 1 = 9
+function entryTex(i, j) {
+  const t = HC.map(p => i === j ? `${pq(p[i])}^2` : `${pq(p[0])} ${pq(p[1])}`);
+  return `\\begin{aligned} A_{${i + 1}${j + 1}} &= \\tfrac{1}{9}\\big(${t.slice(0, 3).join(' + ')} + \\cdots\\big) \\\\ &= \\tfrac{${(A[i][j] * 9).toFixed(2)}}{9} = ${f2(A[i][j])} \\end{aligned}`;
+}
+// the eigenvalues of a symmetric 2 × 2 matrix, from its trace and determinant
+const lamTex = k => `\\begin{aligned} \\lambda_${k + 1} &= \\frac{(A_{11} + A_{22}) ${k ? '-' : '+'} \\sqrt{(A_{11} - A_{22})^2 + 4A_{12}^2}}{2} \\\\ &= \\frac{${f2(A[0][0] + A[1][1])} ${k ? '-' : '+'} ${f2(Math.sqrt((A[0][0] - A[1][1]) ** 2 + 4 * A[0][1] ** 2))}}{2} = ${f2(LAM[k])} \\end{aligned}`;
+// spread along a unit arrow v: vᵀ A v
+const quadTex = v => `\\begin{aligned} \\vec{v}^{\\top} A \\vec{v} &= A_{11} v_1^2 + 2A_{12} v_1 v_2 + A_{22} v_2^2 \\\\ &= ${f2(A[0][0])} \\times ${pq(v[0])}^2 + 2 \\times ${f2(A[0][1])} \\\\ &\\quad \\times ${pq(v[0])} \\times ${pq(v[1])} + ${f2(A[1][1])} \\times ${pq(v[1])}^2 \\\\ &= ${f2(quad(v))} \\end{aligned}`;
 
 const ORDER = ['data', 'stretch', 'find', 'spread', 'repeat'];
 const S = { stage: 'data', reached: 0, busy: false, sub: 'meet', entry: 'a11', meetT0: 0, morph: 0, morphTo: 0, phi: 70 / DEG, found: [false, false], flash: null, spreadPhi: 120 / DEG, pv: 160 / DEG, hist: [], push: null };
 const ENTRY = {
-  a11: { i: 0, j: 0, name: 'EDUC spread', col: '#6ee7ff', what: 'a square whose side is the city’s left–right distance from the average, z<sub>i1</sub>. Its area is z<sub>i1</sub>²',
+  a11: { i: 0, j: 0, name: 'EDUC spread', col: '#6ee7ff', what: 'a square whose side is the city’s left–right distance from the average, $z_{i1}$. Its area is $z_{i1}^2$',
     tex: '\\tip{A11}{A_{11}} = \\frac{1}{\\tip{n}{n}-1}\\sum_{i=1}^{\\tip{n}{n}} \\tip{zi1}{z_{i1}}^{2}' },
-  a22: { i: 1, j: 1, name: 'WWDRK spread', col: '#a78bfa', what: 'a square whose side is the city’s up–down distance from the average, z<sub>i2</sub>. Its area is z<sub>i2</sub>²',
+  a22: { i: 1, j: 1, name: 'WWDRK spread', col: '#a78bfa', what: 'a square whose side is the city’s up–down distance from the average, $z_{i2}$. Its area is $z_{i2}^2$',
     tex: '\\tip{A22}{A_{22}} = \\frac{1}{\\tip{n}{n}-1}\\sum_{i=1}^{\\tip{n}{n}} \\tip{zi2}{z_{i2}}^{2}' },
-  a12: { i: 0, j: 1, name: 'move together', col: '#ff6fa8', what: 'a rectangle with sides z<sub>i1</sub> (left–right) and z<sub>i2</sub> (up–down). Its area z<sub>i1</sub>·z<sub>i2</sub> is positive (pink) when the city is above average on both or below on both, and negative (blue) otherwise',
+  a12: { i: 0, j: 1, name: 'move together', col: '#ff6fa8', what: 'a rectangle with sides $z_{i1}$ (left–right) and $z_{i2}$ (up–down). Its area $z_{i1} z_{i2}$ is positive (pink) when the city is above average on both or below on both, and negative (blue) otherwise',
     tex: '\\tip{A12}{A_{12}} = \\frac{1}{\\tip{n}{n}-1}\\sum_{i=1}^{\\tip{n}{n}} \\tip{zi1}{z_{i1}}\\,\\tip{zi2}{z_{i2}}' },
 };
 
@@ -213,6 +227,7 @@ Code.mount('#code', {
 
 /* ---------------- canvas ---------------- */
 const cv = $('#cv'), ctx = cv.getContext('2d');
+MathText.load();
 let W = 0, H = 0, DPR = 1, G = null;
 function resize() {
   const r = cv.getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1);
@@ -224,11 +239,15 @@ function geom() {
   return { cx, cy, s, X: x => cx + x * s, Y: y => cy - y * s };
 }
 function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
-function label(text, x, y, colr, align = 'left') {
-  ctx.font = '700 12.5px JetBrains Mono, monospace'; const w = ctx.measureText(text).width + 12;
+// a label on a dark pill; maths inside $…$ is set in KaTeX's fonts. With hover (a function returning tooltip HTML)
+// the label explains its number on the canvas.
+let HT = null;
+function label(text, x, y, colr, align = 'left', hover) {
+  const o = { size: 12.5, base: '700 12.5px JetBrains Mono, monospace' }, w = MathText.width(ctx, text, o) + 12;
   const x0 = clamp(align === 'left' ? x : align === 'right' ? x - w : x - w / 2, 4, W - w - 4);
   ctx.fillStyle = 'rgba(6,8,22,.88)'; roundRect(x0, y - 11, w, 22, 6); ctx.fill();
-  ctx.fillStyle = colr; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(text, x0 + 6, y + 1);
+  MathText.draw(ctx, text, x0 + 6, y + 1, Object.assign({ color: colr }, o));
+  if (hover && HT) HT.rect('lab:' + text.slice(0, 12), x0, y - 11, w, 22, hover);
 }
 function arrow(x0, y0, x1, y1, col, w = 2.6, a = 1) {
   const ang = Math.atan2(y1 - y0, x1 - x0), len = Math.hypot(x1 - x0, y1 - y0), hl = Math.min(13, len * .4);
@@ -270,6 +289,8 @@ const turnOf = v => { const a = Av(v); let d = Math.atan2(a[1], a[0]) - Math.ata
 function frame(t) {
   requestAnimationFrame(frame);
   if (!W || cv.classList.contains('hide')) return;
+  if (!HT && window.MathTips) HT = MathTips.hits(cv);
+  if (HT) HT.clear();
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
   const g = G = geom();
   if (S.stage === 'stretch') drawStretch(g, t);
@@ -300,7 +321,7 @@ function drawMeet(g, t) {
     gr.addColorStop(0, '#fff'); gr.addColorStop(.4, '#bcd0ff'); gr.addColorStop(1, '#2a3577');
     ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(X(x), Y(y), 8, 0, TAU); ctx.fill();
   });
-  label(`${E.name}: add up the 10 areas, divide by 9 → ${A[E.i][E.j].toFixed(2)}`, 14, 22, '#ffe2b0');
+  label(`${E.name}: add up the 10 areas, divide by 9 → ${A[E.i][E.j].toFixed(2)}`, 14, 22, '#ffe2b0', 'left', () => MathTips.calcHTML(E.name, entryTex(E.i, E.j), 'One term per city; the first three are shown.'));
   if (S.entry === 'a12') label('pink areas add, blue areas subtract', 14, 50, '#c9d0f5');
 }
 function drawStretch(g, t) {
@@ -312,7 +333,8 @@ function drawStretch(g, t) {
     arrow(g.cx, g.cy, g.X(p[0]), g.Y(p[1]), k === 0 ? '#ffffff' : `hsl(${k * 15},90%,68%)`, k === 0 ? 3.2 : 1.8, k === 0 ? 1 : .75);
   }
   const w0 = Av([1, 0]), p0 = [lerp(1, w0[0], S.morph), lerp(0, w0[1], S.morph)];
-  label(S.morphTo ? `(1, 0) → (${A[0][0].toFixed(2)}, ${A[1][0].toFixed(2)})` : '(1, 0)', g.X(p0[0]) + 10, g.Y(p0[1]) - 16, '#fff');
+  label(S.morphTo ? `(1, 0) → (${A[0][0].toFixed(2)}, ${A[1][0].toFixed(2)})` : '(1, 0)', g.X(p0[0]) + 10, g.Y(p0[1]) - 16, '#fff', 'left',
+    S.morphTo ? () => MathTips.calcHTML('Where $(1, 0)$ lands', `A \\begin{pmatrix} 1 \\\\ 0 \\end{pmatrix} = 1 \\begin{pmatrix} ${f2(A[0][0])} \\\\ ${f2(A[1][0])} \\end{pmatrix} + 0 \\begin{pmatrix} ${f2(A[0][1])} \\\\ ${f2(A[1][1])} \\end{pmatrix} = \\begin{pmatrix} ${f2(A[0][0])} \\\\ ${f2(A[1][0])} \\end{pmatrix}`, 'The first column of $A$.') : null);
   label(S.morphTo ? 'after A: the circle became an ellipse' : 'before A: 24 arrows of length 1', 14, 22, '#c9d0f5');
 }
 function drawFind(g, t) {
@@ -328,7 +350,7 @@ function drawFind(g, t) {
     line(g, EANG[fl.k], colr, .8);
     const tip = [g.X(Math.cos(S.phi)), g.Y(Math.sin(S.phi))];
     ctx.strokeStyle = colr; ctx.globalAlpha = 1 - u; ctx.lineWidth = 3 * (1 - u) + .5; ctx.beginPath(); ctx.arc(tip[0], tip[1], 10 + u * 70, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
-    label(`eigenvector ${fl.k + 1}! λ = ${LAM[fl.k].toFixed(2)}`, tip[0] + 16, tip[1] + 22, colr);
+    label(`eigenvector ${fl.k + 1}! $\\lambda = ${LAM[fl.k].toFixed(2)}$`, tip[0] + 16, tip[1] + 22, colr);
   }
   const v = [Math.cos(S.phi), Math.sin(S.phi)], w = Av(v), turn = turnOf(v) * DEG;
   // the arc showing how far A turned the arrow
@@ -337,9 +359,12 @@ function drawFind(g, t) {
   arrow(g.cx, g.cy, g.X(w[0]), g.Y(w[1]), CA, 3);
   arrow(g.cx, g.cy, g.X(v[0]), g.Y(v[1]), CV, 3);
   FX.ball(ctx, null, { x: g.X(v[0]), y: g.Y(v[1]), r: 8 }, CV, { glow: true });
-  label('v', g.X(v[0]) + 12, g.Y(v[1]) - 14, CV); label('A·v', g.X(w[0]) + 12, g.Y(w[1]) + 14, CA);
-  label(`A turned v by ${Math.abs(turn).toFixed(1)}°`, 14, 22, Math.abs(turn) < 1 ? C1 : '#ffe2b0');
-  label(`and stretched it × ${Math.hypot(...w).toFixed(2)}`, 14, 50, '#c9d0f5');
+  const vw = () => MathTips.calcHTML('Where $A$ sends $v$', `A\\vec{v} = ${pq(v[0])} \\begin{pmatrix} ${f2(A[0][0])} \\\\ ${f2(A[1][0])} \\end{pmatrix} ${v[1] < 0 ? '-' : '+'} ${f2(Math.abs(v[1]))} \\begin{pmatrix} ${f2(A[0][1])} \\\\ ${f2(A[1][1])} \\end{pmatrix} = \\begin{pmatrix} ${f2(w[0])} \\\\ ${f2(w[1])} \\end{pmatrix}`, `$\\vec{v} = (${f2(v[0])}, ${f2(v[1])})$, one unit long.`);
+  label('$v$', g.X(v[0]) + 12, g.Y(v[1]) - 14, CV, 'left', vw); label('$A\\,v$', g.X(w[0]) + 12, g.Y(w[1]) + 14, CA, 'left', vw);
+  label(`$A$ turned $v$ by ${Math.abs(turn).toFixed(1)}°`, 14, 22, Math.abs(turn) < 1 ? C1 : '#ffe2b0', 'left', () => MathTips.calcHTML('How far $A$ turns $v$',
+    `\\angle(A\\vec{v}) - \\angle(\\vec{v}) = ${(Math.atan2(w[1], w[0]) * DEG).toFixed(1)}^\\circ - ${(Math.atan2(v[1], v[0]) * DEG).toFixed(1)}^\\circ = ${turn.toFixed(1)}^\\circ`, 'Angles measured from the EDUC axis. At an eigenvector this is 0.'));
+  label(`and stretched it $\\times ${Math.hypot(...w).toFixed(2)}$`, 14, 50, '#c9d0f5', 'left', () => MathTips.calcHTML('How much $A$ stretches $v$',
+    `\\lVert A\\vec{v} \\rVert = \\sqrt{${pq(w[0])}^2 + ${pq(w[1])}^2} = ${Math.hypot(...w).toFixed(2)}`, '$\\vec{v}$ is one unit long, so this is the stretch. At an eigenvector it is the eigenvalue.'));
 }
 function drawSpread(g, t) {
   grid(g, 0);
@@ -349,7 +374,7 @@ function drawSpread(g, t) {
   for (let k = 0; k <= 180; k++) { const a = k / 180 * TAU, r = quad([Math.cos(a), Math.sin(a)]); k ? ctx.lineTo(g.X(r * Math.cos(a)), g.Y(r * Math.sin(a))) : ctx.moveTo(g.X(r * Math.cos(a)), g.Y(r * Math.sin(a))); }
   ctx.closePath(); ctx.fillStyle = 'rgba(255,196,107,.08)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,196,107,.7)'; ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore();
   line(g, EANG[0], C1, .7); line(g, EANG[1], C2, .5);
-  label(`PC1 · λ₁ = ${LAM[0].toFixed(2)}`, g.X(EV[0][0] * LAM[0] * 1.05) + 8, g.Y(EV[0][1] * LAM[0] * 1.05), C1);
+  label(`PC1 · $\\lambda_1 = ${LAM[0].toFixed(2)}$`, g.X(EV[0][0] * LAM[0] * 1.05) + 8, g.Y(EV[0][1] * LAM[0] * 1.05), C1, 'left', () => MathTips.calcHTML('Top eigenvalue', lamTex(0)));
   // planets and their shadows on the arrow's line
   const v = [Math.cos(S.spreadPhi), Math.sin(S.spreadPhi)];
   line(g, S.spreadPhi, CV, .9, 2);
@@ -363,8 +388,8 @@ function drawSpread(g, t) {
   });
   const q = quad(v);
   FX.ball(ctx, null, { x: g.X(q * v[0]), y: g.Y(q * v[1]), r: 6 }, '#ffc46b', { glow: true });
-  label(`spread along this line = ${q.toFixed(2)}`, 14, 22, '#ffe2b0');
-  label(`biggest possible = λ₁ = ${LAM[0].toFixed(2)}`, 14, 50, C1);
+  label(`spread along this line $= ${q.toFixed(2)}$`, 14, 22, '#ffe2b0', 'left', () => MathTips.calcHTML('Spread of the shadows on this line', quadTex(v), `$\\vec{v} = (${f2(v[0])}, ${f2(v[1])})$: the cyan line’s direction.`));
+  label(`biggest possible $= \\lambda_1 = ${LAM[0].toFixed(2)}$`, 14, 50, C1, 'left', () => MathTips.calcHTML('Top eigenvalue', lamTex(0), 'Along PC1 the spread reaches this, and nowhere more.'));
 }
 function drawRepeat(g, t) {
   grid(g, 0); circleAndEllipse(g, true);
@@ -378,7 +403,8 @@ function drawRepeat(g, t) {
   }
   arrow(g.cx, g.cy, g.X(v[0]), g.Y(v[1]), CV, 3);
   const off = Math.abs(((S.pv - EANG[0] + Math.PI / 2) % Math.PI + Math.PI) % Math.PI - Math.PI / 2) * DEG;
-  label(`${off.toFixed(off < 1 ? 2 : 1)}° away from PC1`, 14, 22, off < 1 ? C1 : '#ffe2b0');
+  label(`${off.toFixed(off < 1 ? 2 : 1)}° away from PC1`, 14, 22, off < 1 ? C1 : '#ffe2b0', 'left', () => MathTips.calcHTML('Angle to PC1',
+    `\\text{arrow } ${(((S.pv * DEG) % 180 + 180) % 180).toFixed(1)}^\\circ, \\quad \\text{PC1 } ${(EANG[0] * DEG).toFixed(1)}^\\circ \\;\\Rightarrow\\; ${off.toFixed(off < 1 ? 2 : 1)}^\\circ \\text{ apart}`, 'Each line’s angle from the EDUC axis; a line repeats every 180°.'));
 }
 
 /* ---------------- pointer ---------------- */
@@ -407,7 +433,7 @@ let rT = 0; function renderSoon() { if (!rT) rT = setTimeout(() => { rT = 0; ren
 const TITLES = {
   data:    ['What is an eigenvector?', 'Three ideas. Start in the panel on the left.'],
   stretch: ['Meet the spread matrix A', 'First where its numbers come from, then what it does to arrows.'],
-  find:    ['Hunt for arrows that don’t turn', 'Drag anywhere to point v. The pink arrow is A·v.'],
+  find:    ['Hunt for arrows that don’t turn', 'Drag anywhere to point $\\vec{v}$. The pink arrow is $A\\vec{v}$.'],
   spread:  ['The stretch is the spread', 'Drag to point a line. The gold curve shows the shadows’ spread in every direction.'],
   repeat:  ['Push, push, push', 'Multiply by A again and again, and any arrow swings to PC1.'],
 };
@@ -417,6 +443,7 @@ function setStage(st) {
   const k = ORDER.indexOf(st);
   document.querySelectorAll('#steps li').forEach((li, i) => { li.classList.toggle('active', i === k); li.classList.toggle('done', i !== k && i <= S.reached); li.classList.toggle('reach', i <= S.reached && i !== k); });
   $('#stTitle').textContent = TITLES[st][0]; $('#stSub').textContent = TITLES[st][1];
+  if (window.MathTips) MathTips.render($('.stage-h'));
   $('#intro').classList.toggle('hide', st !== 'data'); $('#cv').classList.toggle('hide', st === 'data');
   Code.focus({ data: ['m'], stretch: ['m'], find: ['e'], spread: ['p'], repeat: ['r'] }[st]);
   renderAll(); requestAnimationFrame(resize);
@@ -426,14 +453,16 @@ function renderAll() { renderCtrl(); renderMat(); }
 function renderMat() {
   const f = v => v.toFixed(2);
   const lit = k => S.stage === 'stretch' && S.sub === 'meet' && S.entry === k ? ` style="color:${ENTRY[k].col};text-shadow:0 0 12px ${ENTRY[k].col}"` : '';
-  let h = `<div class="lbl">The spread matrix A of the 10 cities</div><div class="matrix"><span style="font:700 22px var(--mono)">A =</span><div class="mx">
-    <span${lit('a11')}>${f(A[0][0])}<small>EDUC spread</small></span><span${lit('a12')}>${f(A[0][1])}<small>move together</small></span>
-    <span${lit('a12')}>${f(A[1][0])}<small>move together</small></span><span${lit('a22')}>${f(A[1][1])}<small>WWDRK spread</small></span></div></div>`;
+  let h = `<div class="lbl">The spread matrix $A$ of the 10 cities</div><div class="matrix"><span style="font-size:22px">$A =$</span><div class="mx">
+    <span${lit('a11')}>${calc(f(A[0][0]), 'EDUC spread', entryTex(0, 0), 'The variance of EDUC over the 10 cities: R’s cov().')}<small>EDUC spread</small></span><span${lit('a12')}>${calc(f(A[0][1]), 'Move together', entryTex(0, 1), 'The covariance of EDUC and WWDRK.')}<small>move together</small></span>
+    <span${lit('a12')}>${calc(f(A[1][0]), 'Move together', entryTex(0, 1), 'The same number as the top right: $A$ is symmetric.')}<small>move together</small></span><span${lit('a22')}>${calc(f(A[1][1]), 'WWDRK spread', entryTex(1, 1), 'The variance of WWDRK over the 10 cities.')}<small>WWDRK spread</small></span></div></div>`;
   const show = S.stage === 'spread' || S.stage === 'repeat' || S.found.some(Boolean);
+  const evTex = k => { const e = EV[k], a = Av(e); return `A\\vec{v} = \\begin{pmatrix} ${f(a[0])} \\\\ ${f(a[1])} \\end{pmatrix} = ${f(LAM[k])} \\begin{pmatrix} ${f(e[0])} \\\\ ${f(e[1])} \\end{pmatrix} = \\lambda_${k + 1} \\vec{v}`; };
   if (show) h += `<div class="eig">${[0, 1].map(k => (S.found[k] || S.stage === 'spread' || S.stage === 'repeat')
-    ? `<div class="on" style="color:${k ? C2 : C1}"><span>eigenvector ${k + 1}: (${f(EV[k][0])}, ${f(EV[k][1])})</span><span>λ${k + 1} = ${f(LAM[k])}</span></div>`
-    : `<div style="color:var(--muted)"><span>eigenvector ${k + 1}: not found yet</span><span>λ${k + 1} = ?</span></div>`).join('')}</div>`;
+    ? `<div class="on" style="color:${k ? C2 : C1}"><span>eigenvector ${k + 1}: ${calc(`(${f(EV[k][0])}, ${f(EV[k][1])})`, `Eigenvector ${k + 1}: $A$ only stretches it`, evTex(k), `In R: eigen(A)&#36;vectors[, ${k + 1}], the same as prcomp’s PC${k + 1} loadings.`)}</span><span>${calc(`$\\lambda_${k + 1} = ${f(LAM[k])}$`, `Eigenvalue ${k + 1}`, lamTex(k), `In R: eigen(A)&#36;values[${k + 1}].`)}</span></div>`
+    : `<div style="color:var(--muted)"><span>eigenvector ${k + 1}: not found yet</span><span>$\\lambda_${k + 1} = {?}$</span></div>`).join('')}</div>`;
   $('#mat').innerHTML = h;
+  if (window.MathTips) MathTips.render($('#mat'));
 }
 const kick = t => `<div class="kicker">${t}</div>`;
 function renderCtrl() {
@@ -447,16 +476,16 @@ function renderCtrl() {
     h = kick('Step 2a · Meet A') + `<h3>A is the shape of the cloud</h3>
       <p>A is the <b>spread matrix</b> (covariance matrix) of the 10 cities. Its four numbers sum up the shape of the cloud of planets:</p>
       <div class="toggle">${Object.entries(ENTRY).map(([k, o]) => `<button class="${S.entry === k ? 'on' : ''}" data-act="entry" data-v="${k}">${o.name}</button>`).join('')}</div>
-      <div class="callout">Each city’s box on the stage is ${E.what}. Add up the 10 <b>areas</b>${S.entry === 'a12' ? ' (blue ones count as negative)' : ''} and divide by 9, one less than the number of cities, as R’s cov() does: ${(A[E.i][E.j] * (HC.length - 1)).toFixed(2)} / 9 = <b>${A[E.i][E.j].toFixed(2)}</b>.</div>
+      <div class="callout">Each city’s box on the stage is ${E.what}. Add up the 10 <b>areas</b>${S.entry === 'a12' ? ' (blue ones count as negative)' : ''} and divide by 9, one less than the number of cities, as R’s cov() does: $${(A[E.i][E.j] * (HC.length - 1)).toFixed(2)} / 9 =$ <b>${calc(A[E.i][E.j].toFixed(2), E.name, entryTex(E.i, E.j), 'One term per city; the first three are shown.')}</b>.</div>
       <div class="fml" data-tex="${E.tex}" data-plain="${E.name} = sum of the 10 areas / (n − 1)"></div>
       ${S.entry === 'a12' ? `<p>It is <b>positive</b>: cities with more schooling tend to have more white-collar jobs too, so the cloud leans up and to the right. A negative value would lean it the other way; zero would mean no lean.</p>` : `<p>${S.entry === 'a11' ? 'EDUC’s boxes are big, so the cloud is wide left to right.' : 'WWDRK’s boxes are smaller, so the cloud is thinner up and down.'}</p>`}
       <p class="note">The two "move together" corners are the same number, so A is <b>symmetric</b>. That will matter in step 3.</p>
       <div class="row"><button class="btn primary" data-act="sub" data-v="move">What does A do to an arrow? →</button></div>`;
   }
   else if (st === 'stretch') h = kick('Step 2b · A moves arrows') + `<h3>Multiplying by A turns and stretches</h3>
-      <p>To multiply an arrow v = (v₁, v₂) by A, take v₁ of A’s first column plus v₂ of its second column:</p>
+      <p>To multiply an arrow $\\vec{v} = (v_1, v_2)$ by $A$, take $v_1$ of $A$’s first column plus $v_2$ of its second column:</p>
       <div class="fml" data-tex="\\tip{A}{A}\\,\\tip{v}{\\vec{v}} = \\tip{v1}{v_1}\\begin{pmatrix}\\tip{A11}{A_{11}} \\\\ \\tip{A12}{A_{12}}\\end{pmatrix} + \\tip{v2}{v_2}\\begin{pmatrix}\\tip{A12}{A_{12}} \\\\ \\tip{A22}{A_{22}}\\end{pmatrix}" data-plain="A·v = v₁·(A₁₁, A₁₂) + v₂·(A₁₂, A₂₂)"></div>
-      <p>The white arrow (1, 0) has v₁ = 1 and v₂ = 0, so it lands on the first column: (${A[0][0].toFixed(2)}, ${A[1][0].toFixed(2)}).</p>
+      <p>The white arrow $(1, 0)$ has $v_1 = 1$ and $v_2 = 0$, so it lands on the first column: $(${A[0][0].toFixed(2)}, ${A[1][0].toFixed(2)})$.</p>
       <p>Press the button to send all 24 arrows through A. The circle becomes an ellipse that <b>points the same way as the cloud</b> (and is even more stretched): A pulls every arrow towards the direction the cities spread.</p>
       <div class="row"><button class="btn ${S.morphTo ? 'ghost' : 'primary'}" data-act="morph">${S.morphTo ? 'Undo A' : 'Apply A'}</button><button class="btn ghost sm" data-act="sub" data-v="meet">← Back to the cloud</button></div>
       <p class="note" style="margin-top:12px">Look closely: most arrows change direction, but along the ellipse’s longest and shortest axes they don’t. Those are the arrows we want.</p>
@@ -464,32 +493,32 @@ function renderCtrl() {
   else if (st === 'find') {
     const n = S.found.filter(Boolean).length;
     h = kick('Step 3 · Find') + `<h3>${n === 2 ? 'Both eigenvectors found' : `Find the arrows A doesn’t turn (${n} / 2)`}</h3>`;
-    if (n < 2) h += `<p><b>Drag</b> to point the cyan arrow v. The pink arrow A·v shows where A sends it. When the two point the same way, v is an <b>eigenvector</b>:</p>
+    if (n < 2) h += `<p><b>Drag</b> to point the cyan arrow $\\vec{v}$. The pink arrow $A\\vec{v}$ shows where $A$ sends it. When the two point the same way, $\\vec{v}$ is an <b>eigenvector</b>:</p>
       <div class="fml" data-tex="\\tip{A}{A}\\,\\tip{v}{\\vec{v}} = \\tip{lam}{\\lambda}\\,\\tip{v}{\\vec{v}}" data-plain="A·v = λ·v"></div>
-      <div class="callout">The gold arc is how far A turns v. Make it vanish.</div>
+      <div class="callout">The gold arc is how far $A$ turns $\\vec{v}$. Make it vanish.</div>
       <div class="row"><button class="btn ghost sm" data-act="hint">Show me one</button></div>`;
-    else h += `<p class="found">✓ λ₁ = ${LAM[0].toFixed(2)} and λ₂ = ${LAM[1].toFixed(2)}</p>
+    else h += `<p class="found">✓ ${calc(`$\\lambda_1 = ${LAM[0].toFixed(2)}$`, 'Eigenvalue 1', lamTex(0))} and ${calc(`$\\lambda_2 = ${LAM[1].toFixed(2)}$`, 'Eigenvalue 2', lamTex(1))}</p>
       <p>The two eigenvectors sit at <b>right angles</b>. That always happens for a spread matrix, because it is symmetric (the two "move together" numbers are equal).</p>
       <p>Look at their directions: they are exactly <b>PC1</b> and <b>PC2</b> from the PCA explainer.</p>
       <div class="row"><button class="btn primary" data-act="go" data-v="spread">Why are they the PCs? →</button></div>`;
   } else if (st === 'spread') {
     const q = quad([Math.cos(S.spreadPhi), Math.sin(S.spreadPhi)]);
     h = kick('Step 4 · Spread') + `<h3>The stretch is the spread</h3>
-      <p>The planets are back. City i’s shadow on the line through v is z<sub>i</sub>·v, and the spread of the 10 shadows works out to <b>vᵀAv</b>:</p>
+      <p>The planets are back. City $i$’s shadow on the line through $\\vec{v}$ is $\\vec{z}_i \\cdot \\vec{v}$, and the spread of the 10 shadows works out to $\\vec{v}^{\\top} A \\vec{v}$:</p>
       <div class="fml" data-tex="\\frac{1}{\\tip{n}{n}-1}\\sum_{i=1}^{\\tip{n}{n}} (\\tip{zi}{\\vec{z}_i}\\cdot\\tip{v}{\\vec{v}})^{2} = \\tip{vt}{\\vec{v}^{\\top}}\\,\\tip{A}{A}\\,\\tip{v}{\\vec{v}}" data-plain="(1/(n−1)) Σ (zᵢ·v)² = vᵀ A v"></div>
       <p>The gold curve plots it in every direction: it reaches furthest along <b style="color:${C1}">PC1</b>.</p>
-      <div class="callout">Spread along your line: <b>${q.toFixed(2)}</b> of a possible <b>${LAM[0].toFixed(2)}</b>.</div>
+      <div class="callout">Spread along your line: <b>${calc(q.toFixed(2), 'Spread of the shadows on your line', quadTex([Math.cos(S.spreadPhi), Math.sin(S.spreadPhi)]))}</b> of a possible <b>${calc(LAM[0].toFixed(2), 'Top eigenvalue', lamTex(0))}</b>.</div>
       <p>So the eigenvalue is the spread on that PC, and its share of the total is what PC1 keeps:</p>
       <div class="fml" data-tex="\\frac{\\tip{lam1}{\\lambda_1}}{\\tip{lam1}{\\lambda_1}+\\tip{lam2}{\\lambda_2}}" data-plain="λ₁ / (λ₁ + λ₂)"></div>
-      <p>${LAM[0].toFixed(2)} / (${LAM[0].toFixed(2)} + ${LAM[1].toFixed(2)}) = <b>${pct(LAM[0] / (LAM[0] + LAM[1]))}</b>, the same share you found by turning the screen.</p>
+      <p>$${LAM[0].toFixed(2)} / (${LAM[0].toFixed(2)} + ${LAM[1].toFixed(2)}) =$ <b>${pct(LAM[0] / (LAM[0] + LAM[1]))}</b>, the same share you found by turning the screen.</p>
       <div class="row"><button class="btn primary" data-act="go" data-v="repeat">How does a computer find it? →</button></div>`;
   } else if (st === 'repeat') {
     h = kick('Step 5 · Repeat') + `<h3>Keep pushing</h3>
       <p>Start with any arrow. Multiply by A, then shrink back to length 1:</p>
       <div class="fml" data-tex="\\tip{vnext}{\\vec{v}_{t+1}} = \\frac{\\tip{A}{A}\\,\\tip{vnow}{\\vec{v}_t}}{\\lVert \\tip{A}{A}\\,\\tip{vnow}{\\vec{v}_t} \\rVert}" data-plain="v(t+1) = A·v(t) / |A·v(t)|"></div>
-      <p>A multiplies the PC1 part by λ₁ = ${LAM[0].toFixed(2)} and the PC2 part by λ₂ = ${LAM[1].toFixed(2)}, so each push grows the PC1 part ${(LAM[0] / LAM[1]).toFixed(1)}× more than the PC2 part, and PC1 quickly takes over.</p>
+      <p>$A$ multiplies the PC1 part by $\\lambda_1 = ${LAM[0].toFixed(2)}$ and the PC2 part by $\\lambda_2 = ${LAM[1].toFixed(2)}$, so each push grows the PC1 part ${calc((LAM[0] / LAM[1]).toFixed(1) + ' times', 'How much faster PC1 grows', `\\frac{\\lambda_1}{\\lambda_2} = \\frac{${LAM[0].toFixed(2)}}{${LAM[1].toFixed(2)}} = ${(LAM[0] / LAM[1]).toFixed(1)}`)} more than the PC2 part, and PC1 quickly takes over.</p>
       ${S.hist.length ? `<div class="lbl">Degrees away from PC1 after each push</div><div class="hist">${S.hist.map(d => `<span class="${d < 1 ? 'ok' : ''}">${d < 1 ? d.toFixed(2) : d.toFixed(1)}°</span>`).join('')}</div>` : ''}
-      <div class="row"><button class="btn primary" data-act="push" ${S.push ? 'disabled' : ''}>Push once (A·v)</button><button class="btn ghost sm" data-act="new">Start somewhere new</button></div>
+      <div class="row"><button class="btn primary" data-act="push" ${S.push ? 'disabled' : ''}>Push once ($A\\vec{v}$)</button><button class="btn ghost sm" data-act="new">Start somewhere new</button></div>
       <p class="note" style="margin-top:12px">This is the <b>power method</b>, the simplest way to find the top eigenvector. R’s prcomp uses a cleverer method (the singular value decomposition), but the power method shows why the biggest eigenvalue wins.</p>
       <div class="row"><a class="btn ghost sm" href="../pca/#spin">← Back to the planets</a><a class="btn ghost sm" href="../">All explainers</a></div>`;
   }

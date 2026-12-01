@@ -84,7 +84,7 @@ a.btn{text-decoration:none;display:inline-block}
 .chip.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .kbig{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
 .kbig b{font:700 34px var(--mono);color:var(--accent);text-shadow:0 0 18px rgba(110,231,255,.5);min-width:2.2ch;text-align:center}
-.kbig span{color:var(--muted);font-size:13px}
+.kbig>span{color:var(--muted);font-size:13px}
 .sizes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .sizes span{font:700 12px var(--mono);padding:3px 9px;border-radius:8px;border:1px solid currentColor;background:rgba(255,255,255,.03)}
 .lbl{font:700 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:4px 0 6px}
@@ -141,7 +141,9 @@ a.btn{text-decoration:none;display:inline-block}
 #dendro .cutglow{stroke:rgba(255,111,168,.18);stroke-width:12}
 #dendro .handle rect{fill:#2a0f22;stroke:#ff6fa8;stroke-width:1.5}
 #dendro .handle text{font:700 12px var(--mono);fill:#ffb3d1}
-#dendro .hlab{font:700 11px var(--mono);fill:var(--accent);paint-order:stroke;stroke:#070a1c;stroke-width:4px}
+#dendro .hlab{font:700 12px var(--mono);fill:var(--accent);paint-order:stroke;stroke:#070a1c;stroke-width:4px;cursor:help}
+#dendro .mi{font-family:KaTeX_Math;font-style:italic;font-weight:400;font-size:1.15em}
+#dendro [data-calc]{cursor:help;border:0}
 #dendro.drag{cursor:ns-resize}
 @media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -165,12 +167,12 @@ a.btn{text-decoration:none;display:inline-block}
 </header>
 
 <main class="layout">
-  <section class="card" id="tableCard">
+  <section class="card" id="tableCard" data-im>
     <div class="card-h"><h2 id="tblTitle">The 10 cities</h2><span class="muted small" id="tblSub"></span></div>
     <div class="tbl-wrap" id="tblWrap"><table id="tbl"></table></div>
   </section>
 
-  <section class="card" id="ctrl"></section>
+  <section class="card" id="ctrl" data-im></section>
   <section class="card code" id="code"></section>
 
   <section class="card stage">
@@ -190,7 +192,7 @@ a.btn{text-decoration:none;display:inline-block}
         <p class="mhint"><b>Hover or tap any symbol</b> to see what it means.</p>
       </div>
       <div id="duo" class="hide">
-        <div class="pane"><canvas id="sky"></canvas><div class="plab" id="skyLab">Sky</div><div class="count" id="count"></div></div>
+        <div class="pane"><canvas id="sky"></canvas><div class="plab" id="skyLab">Sky</div><div class="count" id="count" data-im></div></div>
         <div class="pane"><svg id="dendro"></svg><div class="plab">Dendrogram</div></div>
       </div>
     </div>
@@ -198,20 +200,20 @@ a.btn{text-decoration:none;display:inline-block}
 </main>
 
 <script>window.MATH_TIPS = {
- z: { name: 'Scaled value z', def: 'How many standard deviations city i sits above (or below) the average on column j. After scaling every column has mean 0 and sd 1, so no column wins just because of its units.' },
- zi: { name: 'City i’s scaled value', def: 'The first city’s scaled value in column j.' },
- zk: { name: 'City k’s scaled value', def: 'The second city’s scaled value in column j. The distance adds up the squared gaps between the two cities, column by column.' },
- x: { name: 'Raw value x', def: 'The number in pollution.csv for city i, column j. DENS is in people per square mile (thousands); MORT is deaths per 100,000.' },
- xbar: { name: 'Column mean', def: 'Average of column j over all 60 cities.' },
- s: { name: 'Column sd', def: 'Standard deviation of column j over all 60 cities, dividing by n − 1 as R does.' },
- d: { name: 'Euclidean distance', def: 'Straight-line distance between two cities. With 2 columns it is the distance you see on the sky; with 16 it is the same idea in 16 dimensions.', val: 'dist(x, method = "euclidean")' },
- j: { name: 'Column j', def: 'Runs over the columns used: 2 in the by-hand step, all 16 for the full run.' },
- p: { name: 'Number of columns p', def: 'How many columns go into the distance.', val: 'p = 2 by hand, 16 for all 60 cities' },
- h: { name: 'Merge height h', def: 'Ward’s cost of joining A and B. hclust always makes the cheapest merge next, and draws it at this height on the dendrogram.', val: 'method = "ward.D2"' },
- nA: { name: 'Size of A', def: 'Number of cities in cluster A. Big clusters cost more to merge, so Ward prefers to grow small ones first.' },
- nB: { name: 'Size of B', def: 'Number of cities in cluster B.' },
- cA: { name: 'Centroid of A', def: 'The average position of A’s cities (the + on the sky).' },
- cB: { name: 'Centroid of B', def: 'The average position of B’s cities.' },
+ z: { name: 'Scaled value $z_{ij}$', def: 'How many standard deviations city $i$ sits above (or below) the average on column $j$. After scaling every column has mean 0 and sd 1, so no column wins just because of its units.' },
+ zi: { name: 'City $i$’s scaled value $z_{ij}$', def: 'The first city’s scaled value in column $j$.' },
+ zk: { name: 'City $k$’s scaled value $z_{kj}$', def: 'The second city’s scaled value in column $j$. The distance adds up the squared gaps between the two cities, column by column.' },
+ x: { name: 'Raw value $x_{ij}$', def: 'The number in pollution.csv for city $i$, column $j$. DENS is in people per square mile; MORT is deaths per 100,000.' },
+ xbar: { name: 'Column mean $\\bar{x}_j$', def: 'Average of column $j$ over all 60 cities.' },
+ s: { name: 'Column sd $s_j$', def: 'Standard deviation of column $j$ over all 60 cities, dividing by $n - 1$ as R does.' },
+ d: { name: 'Euclidean distance $d(i,k)$', def: 'Straight-line distance between two cities. With 2 columns it is the distance you see on the sky; with 16 it is the same idea in 16 dimensions.', val: 'dist(x, method = "euclidean")' },
+ j: { name: 'Column $j$', def: 'Runs over the columns used: 2 in the by-hand step, all 16 for the full run.' },
+ p: { name: 'Number of columns $p$', def: 'How many columns go into the distance.', val: '$p = 2$ by hand, $p = 16$ for all 60 cities' },
+ h: { name: 'Merge height $h$', def: 'Ward’s cost of joining $A$ and $B$. hclust always makes the cheapest merge next, and draws it at this height on the dendrogram.', val: 'method = "ward.D2"' },
+ nA: { name: 'Size of $A$, $n_A$', def: 'Number of cities in cluster $A$. Big clusters cost more to merge, so Ward prefers to grow small ones first.' },
+ nB: { name: 'Size of $B$, $n_B$', def: 'Number of cities in cluster $B$.' },
+ cA: { name: 'Centroid of $A$, $\\bar{z}_A$', def: 'The average position of $A$’s cities (the + on the sky).' },
+ cB: { name: 'Centroid of $B$, $\\bar{z}_B$', def: 'The average position of $B$’s cities.' },
 };</script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="../shared/math.js"></script>
@@ -220,6 +222,7 @@ a.btn{text-decoration:none;display:inline-block}
 <script src="../shared/code.js"></script>
 <script src="../shared/pollution.js"></script>
 <script src="../shared/unsup.js"></script>
+<script src="../shared/mathtext.js"></script>
 <script>
 (() => {
 'use strict';
@@ -230,6 +233,10 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const f2 = v => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2);
 const TAU = Math.PI * 2;
+const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const calc = (shown, title, tex, note) => `<span data-title="${attr(title)}" data-calc="${attr(tex)}"${note ? ` data-note="${attr(note)}"` : ''}>${shown}</span>`;
+const typeset = el => { if (window.MathTips) MathTips.render(el); };
+const pq = v => v < 0 ? `(${f2(v)})` : f2(v);           // a value inside a difference: (−0.50)
 
 /* ---------------- data (all maths in shared/unsup.js, checked against R by tests/check.mjs) ---------------- */
 const P = window.POLLUTION, U = window.Unsup;
@@ -242,16 +249,17 @@ const HX = HAND.map(i => [Z[i][iD], Z[i][iM]]);
 const T_HAND = U.hclustWard(HX);
 const T_SC = U.hclustWard(Z), T_RAW = U.hclustWard(P.rows);
 const PCA = U.prcomp(Z, P.rSigns.full);
-const VARSHARE_RAW = (() => { const v = SC.sd.map(s => s * s), t = v.reduce((a, b) => a + b, 0); return v.map(x => x / t); })();
+const VAR_RAW_TOT = SC.sd.reduce((a, s) => a + s * s, 0);
+const VARSHARE_RAW = SC.sd.map(s => s * s / VAR_RAW_TOT);
 
 const PAL = ['#6ee7ff', '#ff6fa8', '#ffc46b', '#4dffb4', '#a78bfa', '#5b8cff', '#ff8a5c', '#c6f36b', '#e879f9', '#2dd4bf'];
 const STAR = '#e9ecff', MUTED = 'rgba(170,185,255,.55)';
 
 const MAPS = {
   pca:  { name: 'PCA map', x: i => PCA.x[i][0], y: i => PCA.x[i][1], xl: 'PC1', yl: 'PC2' },
-  dm:   { name: 'DENS × MORT', x: i => Z[i][iD], y: i => Z[i][iM], xl: 'DENS (scaled)', yl: 'MORT (scaled)' },
-  nox:  { name: 'NOX × MORT', x: i => Z[i][P.cols.indexOf('NOXReal')], y: i => Z[i][iM], xl: 'NOX (scaled)', yl: 'MORT (scaled)' },
-  so:   { name: 'SO × MORT', x: i => Z[i][P.cols.indexOf('SOReal')], y: i => Z[i][iM], xl: 'SO (scaled)', yl: 'MORT (scaled)' },
+  dm:   { name: 'DENS vs MORT', x: i => Z[i][iD], y: i => Z[i][iM], xl: 'DENS (scaled)', yl: 'MORT (scaled)' },
+  nox:  { name: 'NOX vs MORT', x: i => Z[i][P.cols.indexOf('NOXReal')], y: i => Z[i][iM], xl: 'NOX (scaled)', yl: 'MORT (scaled)' },
+  so:   { name: 'SO vs MORT', x: i => Z[i][P.cols.indexOf('SOReal')], y: i => Z[i][iM], xl: 'SO (scaled)', yl: 'MORT (scaled)' },
 };
 
 /* ---------------- state ---------------- */
@@ -343,6 +351,7 @@ function colourOf() {
 
 /* ---------------- sky (canvas) ---------------- */
 const cv = $('#sky'), ctx = cv.getContext('2d');
+MathText.load();
 let W = 0, H = 0, DPR = 1;
 const disp = Array.from({ length: N }, () => ({ x: 0, y: 0, a: 0, init: false }));
 function skyModel() {
@@ -440,7 +449,7 @@ function frame(t) {
   // flashes
   S.flashes = S.flashes.filter(f => t - f.t0 < 900);
   for (const f of S.flashes) {
-    const k = (t - f.t0) / 900;
+    const k = Math.max(0, (t - f.t0) / 900);         // a frame can start just before the flash was queued
     ctx.beginPath(); ctx.arc(f.x, f.y, 6 + k * 46, 0, TAU);
     ctx.strokeStyle = f.col; ctx.globalAlpha = (1 - k) * .9; ctx.lineWidth = 2.5 * (1 - k) + .5; ctx.stroke(); ctx.globalAlpha = 1;
     FX.glow(ctx, f.x, f.y, 40 * (1 - k * .5), f.col, .55 * (1 - k));
@@ -458,7 +467,9 @@ function frame(t) {
   }
   if (M.labels) placeLabels(M.pts);
   if (S.hover >= 0 && !M.labels && disp[S.hover].a > .5) tooltip(S.hover);
+  PAIR_BOX = null;
   if (S.stage === 'merge') drawPairCost();
+  skyHovers();
   CENTS.forEach(c => drawCentre(c.p, c.col, t));
 }
 // city labels: each tries 4 spots around its star and takes the first that clears every star and earlier label
@@ -557,11 +568,20 @@ function drawPairCost() {
   ctx.save(); ctx.setLineDash([6, 6]); ctx.lineDashOffset = -performance.now() / 40;
   ctx.strokeStyle = p.ok ? '#4dffb4' : '#ff5d8f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.restore();
   cross(a, '#fff'); cross(b, '#fff');
-  const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, lab = 'h = ' + p.cost.toFixed(2);
-  ctx.font = '700 13px JetBrains Mono, monospace'; const w = ctx.measureText(lab).width + 14;
+  const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, lab = `$h = ${p.cost.toFixed(2)}$`, o = { size: 13, base: '700 13px JetBrains Mono, monospace' };
+  const w = MathText.width(ctx, lab, o) + 16;
   ctx.fillStyle = 'rgba(9,11,28,.92)'; roundRect(mx - w / 2, my - 12, w, 24, 7); ctx.fill();
   ctx.strokeStyle = p.ok ? '#4dffb4' : '#ff5d8f'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.fillStyle = p.ok ? '#4dffb4' : '#ff9ab8'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(lab, mx, my + 1);
+  MathText.draw(ctx, lab, mx, my, Object.assign({ color: p.ok ? '#4dffb4' : '#ff9ab8', align: 'center' }, o));
+  PAIR_BOX = { x: mx - w / 2, y: my - 12, w, h: 24 };
+}
+// the h label on the sky shows Ward's arithmetic on hover
+let PAIR_BOX = null, HT = null;
+function skyHovers() {
+  if (!HT) { if (!window.MathTips) return; HT = MathTips.hits(cv); }
+  HT.clear();
+  const p = S.stage === 'merge' && S.hand && S.hand.pair;
+  if (p && PAIR_BOX) HT.rect('pair' + p.cost, PAIR_BOX.x, PAIR_BOX.y, PAIR_BOX.w, PAIR_BOX.h, () => MathTips.calcHTML(`Merging ${handName(p.A.m)} and ${handName(p.B.m)}`, wardTex({ a: p.A.m, b: p.B.m, h: p.cost }), p.ok ? 'The cheapest merge on offer.' : 'Another pair is cheaper.'));
 }
 function hitStar(px, py) {
   const M = skyModel(); let best = -1, bd = 22 * 22;
@@ -621,13 +641,15 @@ function drawDendro(newStep = -1) {
   });
   if (S.stage === 'merge' && S.hand && S.hand.done) {
     const s = S.hand.done - 1, nd = node[s];
-    out += `<text class="hlab" x="${nd.x}" y="${nd.y - 7}" text-anchor="middle">${T.height[s].toFixed(2)}</text>`;
+    out += `<text class="hlab" x="${nd.x}" y="${nd.y - 7}" text-anchor="middle" data-title="Merge ${s + 1}: ${handName(T.steps[s].a)} + ${handName(T.steps[s].b)}" data-calc="${attr(wardTex(T.steps[s]))}">${T.height[s].toFixed(2)}</text>`;
   }
   if (g) {
     const y = Y(cutH);
     out += `<line class="cutglow" x1="${L}" x2="${w - R}" y1="${y}" y2="${y}"/><line class="cut" x1="${L}" x2="${w - R}" y1="${y}" y2="${y}"/>`;
-    const lab = `k = ${S.k} · h = ${fmtTick(cutH)}`, lw = lab.length * 7.4 + 16;
-    out += `<g class="handle"><rect x="${w - R - lw}" y="${y - 24}" width="${lw}" height="20" rx="6"/><text x="${w - R - lw / 2}" y="${y - 10}" text-anchor="middle">${lab}</text></g>`;
+    const lab = `<tspan class="mi">k</tspan> = ${S.k} · <tspan class="mi">h</tspan> = ${fmtTick(cutH)}`, lw = (`k = ${S.k} · h = ${fmtTick(cutH)}`).length * 7.4 + 18;
+    const lo = T.height[n - S.k - 1], hi = T.height[n - S.k];
+    const cutCalc = S.k > 1 && S.k < n ? ` data-title="Cut for $k = ${S.k}$ clusters" data-calc="${attr(`h = \\frac{${lo.toFixed(2)} + ${hi.toFixed(2)}}{2} = ${cutH.toFixed(2)}`)}" data-note="${attr(`Halfway between merge ${n - S.k} and merge ${n - S.k + 1}, so exactly ${S.k} branches cross the line.`)}"` : '';
+    out += `<g class="handle"${cutCalc}><rect x="${w - R - lw}" y="${y - 24}" width="${lw}" height="20" rx="6"/><text x="${w - R - lw / 2}" y="${y - 10}" text-anchor="middle">${lab}</text></g>`;
   }
   svg.innerHTML = out;
   DG = { Y, inv: py => (h - B - py) / (h - Tp - B) * hmax, hmax };
@@ -656,8 +678,8 @@ function renderTable() {
   $('#tblTitle').textContent = big ? 'All 60 cities' : 'The 10 cities';
   $('#tblSub').textContent = big ? '16 columns · ★ = the 10 from step 2' : 'R rows · raw and scaled';
   let h = '<thead><tr><th>City</th><th>DENS<small>per sq. mile</small></th><th>MORT<small>per 100k</small></th>';
-  if (!big) h += '<th>z DENS<small>scaled</small></th><th>z MORT<small>scaled</small></th><th>Cluster<small>so far</small></th>';
-  else h += '<th>Cluster<small>' + (g ? `cutree k=${S.k}` : '—') + '</small></th>';
+  if (!big) h += '<th>$z$ DENS<small>scaled</small></th><th>$z$ MORT<small>scaled</small></th><th>Cluster<small>so far</small></th>';
+  else h += '<th>Cluster<small>' + (g ? `cutree, $k = ${S.k}$` : '—') + '</small></th>';
   h += '</tr></thead><tbody>';
   const rows = big ? range(N) : HAND;
   rows.forEach(i => {
@@ -670,10 +692,16 @@ function renderTable() {
       cell = lone ? '<span class="muted">alone</span>' : `<span class="gpill" style="color:${c}"><i class="dot" style="background:currentColor"></i>${hcl.m.length} cities</span>`;
     }
     h += `<tr data-i="${i}" class="${cl.join(' ')}"><td class="idx">#${i + 1}</td><td>${P.rows[i][iD]}</td><td>${P.rows[i][iM].toFixed(1)}</td>` +
-      (big ? '' : `<td class="z">${f2(Z[i][iD])}</td><td class="z">${f2(Z[i][iM])}</td>`) + `<td>${cell}</td></tr>`;
+      (big ? '' : `<td class="z">${zCell(i, iD)}</td><td class="z">${zCell(i, iM)}</td>`) + `<td>${cell}</td></tr>`;
   });
   $('#tbl').innerHTML = h + '</tbody>';
+  typeset($('#tbl'));
   markRow(S.hover);
+}
+// a scaled value, with scale()'s arithmetic on hover
+function zCell(i, j) {
+  const x = P.rows[i][j], m = SC.center[j], s = SC.sd[j], d = j === iD ? 0 : 1;
+  return calc(f2(Z[i][j]), `City #${i + 1}: scaled ${SHORT[j]}`, `z = \\frac{x - \\bar{x}}{s} = \\frac{${x.toFixed(d)} - ${m.toFixed(1)}}{${s.toFixed(1)}} = ${f2(Z[i][j])}`, `$\\bar{x}$ and $s$ are the mean and sd of ${SHORT[j]} over all 60 cities.`);
 }
 function markRow(i) { document.querySelectorAll('#tbl tr.hl').forEach(r => r.classList.remove('hl')); if (i >= 0) { const r = document.querySelector(`#tbl tr[data-i="${i}"]`); if (r) r.classList.add('hl'); } }
 $('#tbl').addEventListener('pointerover', e => { const r = e.target.closest('tr[data-i]'); S.hover = r ? +r.dataset.i : -1; markRow(S.hover); });
@@ -700,6 +728,12 @@ function pickCluster(ci) {
   renderCtrl();
 }
 function centroidZ(m) { const c = [0, 0]; m.forEach(l => { c[0] += HX[l][0]; c[1] += HX[l][1]; }); return c.map(v => v / m.length); }
+const handName = m => '{' + m.map(l => '#' + (HAND[l] + 1)).join(', ') + '}';
+// one by-hand merge as Ward's arithmetic: size factor times the distance between the two centres
+function wardTex(stp) {
+  const na = stp.a.length, nb = stp.b.length, ca = centroidZ(stp.a), cb = centroidZ(stp.b), dd = Math.hypot(ca[0] - cb[0], ca[1] - cb[1]);
+  return `h = \\sqrt{\\frac{2 \\cdot ${na} \\cdot ${nb}}{${na} + ${nb}}} \\times ${f2(dd)} = ${stp.h.toFixed(2)}`;
+}
 function doMerge() {
   const H = S.hand, p = H.pair; if (!p || !p.ok) return;
   const nextCol = PAL[H.used % PAL.length];
@@ -746,7 +780,8 @@ async function runAll() {
 }
 function setCount() {
   const T = tree();
-  $('#count').innerHTML = S.stage === 'all' && S.runT ? `${S.runT} / ${N - 1}<small>merges · h ${T.height[S.runT - 1].toFixed(2)}</small>` : '';
+  $('#count').innerHTML = S.stage === 'all' && S.runT ? `${S.runT} / ${N - 1}<small>merges · $h = ${T.height[S.runT - 1].toFixed(2)}$</small>` : '';
+  typeset($('#count'));
 }
 async function sweepCut(k) {
   const T = tree(), from = Math.max(...T.height) * 1.04, to = U.cutHeight(T, k), t0 = performance.now(), dur = 1100;
@@ -782,7 +817,7 @@ function setStage(st) {
   $('#intro').classList.toggle('hide', st !== 'data');
   $('#duo').classList.toggle('hide', st === 'data');
   layoutDuo();
-  $('#skyLab').textContent = st === 'merge' ? 'Sky · 10 cities, 2 scaled columns' : st === 'scale' ? 'Sky · DENS × MORT' : 'Sky · ' + MAPS[S.map].name;
+  $('#skyLab').textContent = st === 'merge' ? 'Sky · 10 cities, 2 scaled columns' : st === 'scale' ? 'Sky · DENS vs MORT' : 'Sky · ' + MAPS[S.map].name;
   if (st === 'merge' && !S.hand) initHand();
   if (st === 'cut' || st === 'scale') { if (S.cutH == null || S.k > 10) S.cutH = U.cutHeight(tree(), S.k); }
   if (st === 'scale') S.k = 4, S.cutH = U.cutHeight(tree(), 4);
@@ -817,15 +852,18 @@ function renderCtrl() {
         const p = H.pair, ca = centroidZ(p.A.m), cb = centroidZ(p.B.m), na = p.A.m.length, nb = p.B.m.length;
         const dd = Math.hypot(ca[0] - cb[0], ca[1] - cb[1]), fac = Math.sqrt(2 * na * nb / (na + nb));
         const nm = c => '{' + c.m.map(l => '#' + (HAND[l] + 1)).join(', ') + '}';
-        h += `<div class="calc">A = <b>${nm(p.A)}</b>, n<sub>A</sub> = ${na}, centre (${f2(ca[0])}, ${f2(ca[1])})<br>
-          B = <b>${nm(p.B)}</b>, n<sub>B</sub> = ${nb}, centre (${f2(cb[0])}, ${f2(cb[1])})<br>
-          distance between centres ‖z̄<sub>A</sub> − z̄<sub>B</sub>‖ = <b>${f2(dd)}</b><br>
-          size factor √(2·${na}·${nb} / ${na + nb}) = <b>${fac.toFixed(2)}</b><br>
-          h = ${fac.toFixed(2)} × ${f2(dd)} = <span class="big">${p.cost.toFixed(2)}</span></div>`;
+        const ctr = (c, L) => c.m.length > 1 ? calc(`$\\bar{z}_${L} = (${f2(c.m === p.A.m ? ca[0] : cb[0])}, ${f2(c.m === p.A.m ? ca[1] : cb[1])})$`, `Centre of ${L}`,
+          `\\bar{z}_${L} = \\tfrac{1}{${c.m.length}} \\textstyle\\sum (z_{\\text{DENS}}, z_{\\text{MORT}}) = (${f2(centroidZ(c.m)[0])}, ${f2(centroidZ(c.m)[1])})`, `The average of ${c.m.map(l => '#' + (HAND[l] + 1)).join(', ')} on the two scaled columns.`)
+          : `$\\bar{z}_${L} = (${f2(centroidZ(c.m)[0])}, ${f2(centroidZ(c.m)[1])})$`;
+        h += `<div class="calc">$A$ = <b>${nm(p.A)}</b>, $n_A = ${na}$, centre ${ctr(p.A, 'A')}<br>
+          $B$ = <b>${nm(p.B)}</b>, $n_B = ${nb}$, centre ${ctr(p.B, 'B')}<br>
+          distance between centres $\\lVert \\bar{z}_A - \\bar{z}_B \\rVert =$ <b>${calc(f2(dd), 'Distance between the centres', `\\sqrt{(${pq(ca[0])} - ${pq(cb[0])})^2 + (${pq(ca[1])} - ${pq(cb[1])})^2} = ${f2(dd)}`, 'Straight-line distance on the sky: DENS gap squared plus MORT gap squared.')}</b><br>
+          size factor $\\sqrt{2 \\cdot ${na} \\cdot ${nb} / ${na + nb}} =$ <b>${fac.toFixed(2)}</b><br>
+          $h = ${fac.toFixed(2)} \\times ${f2(dd)} =$ <span class="big">${calc(p.cost.toFixed(2), 'Ward’s cost of this merge', `h = \\sqrt{\\frac{2\\,n_A n_B}{n_A + n_B}}\\,\\lVert \\bar{z}_A - \\bar{z}_B \\rVert = ${fac.toFixed(2)} \\times ${f2(dd)} = ${p.cost.toFixed(2)}`)}</span></div>`;
         if (p.ok) h += `<p class="verdict-ok">✓ Cheapest of the ${H.cl.length * (H.cl.length - 1) / 2} possible pairs.</p><div class="row"><button class="btn primary" data-act="merge">Merge them</button><button class="btn ghost sm" data-act="clear">Pick again</button></div>`;
         else {
           const b = p.best, nm2 = c => '{' + c.m.map(l => '#' + (HAND[l] + 1)).join(', ') + '}';
-          h += `<p class="verdict-no">Not yet. ${nm2(H.cl[b.a])} + ${nm2(H.cl[b.b])} is cheaper (h = ${b.cost.toFixed(2)}).</p>
+          h += `<p class="verdict-no">Not yet. ${nm2(H.cl[b.a])} + ${nm2(H.cl[b.b])} is cheaper ($h = ${b.cost.toFixed(2)}$).</p>
             <div class="row"><button class="btn sm" data-act="showbest">Show me that pair</button><button class="btn ghost sm" data-act="clear">Pick again</button></div>`;
         }
       } else if (H.sel != null) {
@@ -835,8 +873,8 @@ function renderCtrl() {
         <button class="btn ghost sm" data-act="auto" ${S.busy ? 'disabled' : ''}>${H.done < 3 ? 'Skip: let hclust finish' : 'Let hclust finish'}</button></div>`;
       if (H.done > 0 && H.done < 3) h += `<p class="note" style="margin-top:10px">Notice: once a cluster has 2 or more cities, Ward measures from its centre (the +) and charges more for bigger clusters.</p>`;
     } else {
-      h += `<p>That is exactly <b>hclust(dist(hand), method="ward.D2")</b>. R’s <b>$height</b> lists the same 9 merge costs, in order:</p>
-        <div class="calc">${T_HAND.height.map(v => v.toFixed(2)).join('  ')}</div>
+      h += `<p>That is exactly <b>hclust(dist(hand), method="ward.D2")</b>. R’s <code>$height</code> lists the same 9 merge costs, in order:</p>
+        <div class="calc">${T_HAND.height.map((v, s) => calc(v.toFixed(2), `Merge ${s + 1}: ${handName(T_HAND.steps[s].a)} + ${handName(T_HAND.steps[s].b)}`, wardTex(T_HAND.steps[s]))).join(' &nbsp; ')}</div>
         <p>Low merges are near neighbours; the tall ones join groups that are far apart. The tree keeps every level, so you choose the number of clusters later.</p>
         <div class="row"><button class="btn primary" data-act="go-all">Now all 60 cities →</button></div>`;
     }
@@ -855,38 +893,39 @@ function renderCtrl() {
   } else if (st === 'scale') {
     h = kick('Step 5 · Scale') + `<h3>${S.raw ? 'Without scale(), DENS decides' : 'Forget scale()'}</h3>
       <div class="toggle"><button class="${!S.raw ? 'on' : ''}" data-act="raw" data-v="0">scale() on</button><button class="${S.raw ? 'on' : ''}" data-act="raw" data-v="1">scale() off</button></div>`;
-    if (!S.raw) h += `<p>This is the script’s scaled result on DENS × MORT. The four clusters overlap here because they were formed from all 16 columns, not just these two.</p><p><b>Switch scale() off</b> to see what the script got first.</p>`;
+    if (!S.raw) h += `<p>This is the script’s scaled result on DENS vs MORT. The four clusters overlap here because they were formed from all 16 columns, not just these two.</p><p><b>Switch scale() off</b> to see what the script got first.</p>`;
     else {
       const g = U.cutree(T_RAW, S.k);
       const bands = range(S.k).map(k => { const v = range(N).filter(i => g[i] === k + 1).map(i => P.rows[i][iD]); return { c: k, lo: Math.min(...v), hi: Math.max(...v) }; }).sort((a, b) => a.lo - b.lo);
       h += `<p>DENS runs from 1,441 to 9,699 people per square mile. The next widest columns, the pollution potentials and MORT, span a few hundred, and household size barely moves (2.9 to 3.5). Squared distance is a sum over columns, so the column with the biggest spread controls it:</p>
         <div class="lbl">Share of the squared distance, raw data</div>
-        <div class="bars">${VARSHARE_RAW.map((v, j) => [v, j]).sort((a, b) => b[0] - a[0]).slice(0, 4).map(([v, j]) => `<div class="bar"><span>${SHORT[j]}</span><div><i style="width:${(v * 100).toFixed(1)}%;background:${j === iD ? '#ff6fa8' : '#6ee7ff'}"></i></div><b>${(v * 100).toFixed(1)}%</b></div>`).join('')}</div>
+        <div class="bars">${VARSHARE_RAW.map((v, j) => [v, j]).sort((a, b) => b[0] - a[0]).slice(0, 4).map(([v, j]) => `<div class="bar"><span>${SHORT[j]}</span><div><i style="width:${(v * 100).toFixed(1)}%;background:${j === iD ? '#ff6fa8' : '#6ee7ff'}"></i></div><b>${calc((v * 100).toFixed(1) + '%', `${SHORT[j]}: share of the squared distance`, `\\frac{s_{\\text{${SHORT[j]}}}^2}{\\sum_j s_j^2} = \\frac{${Math.round(SC.sd[j] ** 2).toLocaleString('en-US').replace(/,/g, '{,}')}}{${Math.round(VAR_RAW_TOT).toLocaleString('en-US').replace(/,/g, '{,}')}} = ${(v * 100).toFixed(1)}\\%`, 'Its variance over the sum of all 16 variances: on average, how much of a squared distance between two cities comes from this column.')}</b></div>`).join('')}</div>
         <p>So the ${S.k} raw clusters are just ${S.k} bands of density, with no overlap:</p>
         <div class="sizes">${bands.map(b => `<span style="color:${PAL[b.c % PAL.length]}">DENS ${b.lo}–${b.hi}</span>`).join('')}</div>
         <div class="toggle"><button class="${S.prop === 'true' ? 'on' : ''}" data-act="prop" data-v="true">True proportions</button><button class="${S.prop === 'stretch' ? 'on' : ''}" data-act="prop" data-v="stretch">Stretched like plot()</button></div>
         <p class="note">${S.prop === 'true' ? 'With both axes on the same scale, as dist() sees them, the cities lie on a thin line: MORT barely moves the distance.' : 'R’s plot() stretches each axis to fit, which hides the problem. The colours still split only left to right.'}</p>
-        <p>Scaling gives every column an equal 1/16 share. That is why the script scales before clustering.</p>
+        <p>Scaling gives every column an equal $\\tfrac{1}{16}$ share. That is why the script scales before clustering.</p>
         <div class="row"><a class="btn primary" href="../pca/">Next: PCA →</a></div>`;
     }
   }
   $('#ctrl').innerHTML = h;
+  typeset($('#ctrl'));
 }
 function clusterPanel(T) {
   const g = U.cutree(T, S.k), K = S.k, sizes = [], mort = [];
   for (let c = 1; c <= K; c++) { const m = range(N).filter(i => g[i] === c); sizes.push(m.length); mort.push(m.reduce((s, i) => s + P.rows[i][iM], 0) / m.length); }
   const mmin = Math.min(...mort) - 40, mmax = Math.max(...mort);
-  let h = `<div class="kbig"><button class="btn sm" data-act="k" data-d="-1" ${S.k <= 1 ? 'disabled' : ''} aria-label="fewer clusters">−</button><b>${K}</b><button class="btn sm" data-act="k" data-d="1" ${S.k >= 10 ? 'disabled' : ''} aria-label="more clusters">+</button><span>clusters${K === 4 ? ' · the script uses k = 4' : ''}</span></div>
+  let h = `<div class="kbig"><button class="btn sm" data-act="k" data-d="-1" ${S.k <= 1 ? 'disabled' : ''} aria-label="fewer clusters">$-$</button><b>${K}</b><button class="btn sm" data-act="k" data-d="1" ${S.k >= 10 ? 'disabled' : ''} aria-label="more clusters">$+$</button><span>clusters${K === 4 ? ' · the script uses $k = 4$' : ''}</span></div>
     <div class="sizes">${sizes.map((n, c) => `<span style="color:${PAL[c % PAL.length]}">${c + 1}: ${n} cities</span>`).join('')}</div>`;
   if (K > 1) {
     h += `<div class="lbl">Mean mortality per cluster · tapply(MORT, groups, mean)</div><div class="bars">${mort.map((v, c) =>
-      `<div class="bar"><span style="color:${PAL[c % PAL.length]}">cluster ${c + 1}</span><div><i style="width:${((v - mmin) / (mmax - mmin) * 100).toFixed(1)}%;background:${PAL[c % PAL.length]}"></i></div><b>${v.toFixed(1)}</b></div>`).join('')}</div>`;
+      `<div class="bar"><span style="color:${PAL[c % PAL.length]}">cluster ${c + 1}</span><div><i style="width:${((v - mmin) / (mmax - mmin) * 100).toFixed(1)}%;background:${PAL[c % PAL.length]}"></i></div><b>${calc(v.toFixed(1), `Cluster ${c + 1}: mean mortality`, `\\frac{1}{${sizes[c]}} \\textstyle\\sum \\text{MORT} = \\frac{${(v * sizes[c]).toFixed(1)}}{${sizes[c]}} = ${v.toFixed(1)}`, `Deaths per 100,000, averaged over the cluster’s ${sizes[c]} cities.`)}</b></div>`).join('')}</div>`;
     h += `<div class="lbl">Cluster centres (mean scaled value)</div><div class="heat" style="grid-template-columns:auto repeat(${K},minmax(38px,1fr))"><div></div>${range(K).map(c => `<div style="color:${PAL[c % PAL.length]}">${c + 1}</div>`).join('')}`;
     P.cols.forEach((_, j) => {
       h += `<div class="hn">${SHORT[j]}</div>`;
       for (let c = 1; c <= K; c++) {
         const m = range(N).filter(i => g[i] === c), v = m.reduce((s, i) => s + Z[i][j], 0) / m.length, a = clamp(Math.abs(v) / 1.6, 0, 1);
-        h += `<div style="background:${v > 0 ? `rgba(255,111,168,${(a * .75).toFixed(2)})` : `rgba(91,140,255,${(a * .75).toFixed(2)})`};color:${a > .55 ? '#fff' : '#c9d0f5'}">${v.toFixed(1)}</div>`;
+        h += `<div style="background:${v > 0 ? `rgba(255,111,168,${(a * .75).toFixed(2)})` : `rgba(91,140,255,${(a * .75).toFixed(2)})`};color:${a > .55 ? '#fff' : '#c9d0f5'}">${calc((Math.abs(v) < .05 ? 0 : v).toFixed(1), `Cluster ${c}: mean scaled ${SHORT[j]}`, `\\bar{z} = \\frac{1}{${m.length}} \\textstyle\\sum z_{\\text{${SHORT[j]}}} = \\frac{${(v * m.length).toFixed(2)}}{${m.length}} = ${v.toFixed(2)}`, v > 0 ? 'Above the 60-city average.' : 'Below the 60-city average.')}</div>`;
       }
     });
     h += `</div><p class="note">Pink = above average, blue = below. Read down a column to describe a cluster.</p>`;
