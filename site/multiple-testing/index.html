@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiple testing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+.top{display:flex;align-items:center;gap:20px;padding:14px 20px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:22px;letter-spacing:-.02em}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.steps{display:flex;gap:6px;list-style:none;margin:0 0 0 auto;padding:0;flex-wrap:wrap;counter-reset:s}
+.steps li{font:600 12px var(--sans);padding:6px 11px;border-radius:99px;border:1px solid var(--line);color:var(--muted);display:flex;align-items:center;gap:6px}
+.steps li::before{content:counter(s);counter-increment:s;font:700 10px var(--mono);width:17px;height:17px;border-radius:50%;display:grid;place-items:center}
+.steps li.reach{cursor:pointer}
+.steps li.active{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.steps li.active::before{background:var(--accent);color:var(--on-accent)}
+.steps li.done{color:var(--ink)}
+.steps li.done::before{content:"✓";background:var(--pass)}
+.layout{display:grid;grid-template-columns:minmax(330px,440px) minmax(0,1fr);grid-template-areas:"ctrl stage" "tbl stage" "code stage";grid-template-rows:auto auto 1fr;gap:14px;padding:0 20px 20px;align-items:start}
+.card{border-radius:16px;min-width:0}
+#ctrl{grid-area:ctrl;padding:16px}
+#tbl{grid-area:tbl;padding:14px 16px}
+#tbl:empty{display:none}
+#code{grid-area:code}
+.stage{grid-area:stage;position:sticky;top:14px;display:flex;flex-direction:column;height:calc(100vh - 96px);min-height:600px;overflow:hidden}
+@media (max-width:900px){
+  .top{padding:12px 16px}
+  .steps{margin-left:0}
+  .layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "ctrl" "tbl" "code";padding:0 16px 16px}
+  .stage{position:relative;top:0;height:70vh;min-height:460px}
+}
+.kicker{font:700 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+#ctrl h3{margin:0 0 6px;font-size:20px;letter-spacing:-.01em}
+#ctrl p{margin:0 0 12px;color:var(--muted);font-size:15px;line-height:1.5}
+#ctrl p b{color:var(--ink)}
+.btn{font:600 14px var(--sans);border:1px solid var(--line-strong);padding:9px 14px;border-radius:10px;cursor:pointer}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn.ghost{background:transparent}
+.btn.sm{font-size:12.5px;padding:6px 10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+a.btn{text-decoration:none;display:inline-block}
+.back{font:600 12px var(--sans);text-decoration:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.found{color:var(--pass);font:600 15px var(--sans);margin:0 0 10px}
+.note{font-size:14.5px;color:var(--muted);line-height:1.5;margin:0 0 10px}
+.fml{margin:0 0 12px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:rgba(6,8,22,.5);overflow-x:auto;font-size:15px}
+.fml .katex-display{margin:2px 0}
+.callout{border:1px solid rgba(255,196,107,.35);background:rgba(255,196,107,.07);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14.5px;line-height:1.5;color:#ffe2b0}
+.callout b{color:#fff}
+.callout.bad{border-color:rgba(255,93,143,.45);background:rgba(255,93,143,.08);color:#ffc2d4}
+.ask{border:1px solid rgba(110,231,255,.35);background:rgba(110,231,255,.06);border-radius:12px;padding:12px;margin:0 0 12px}
+.ask .q{font-size:15.5px;line-height:1.5;margin:0 0 10px}
+.ask .q b{color:var(--accent)}
+.ask .row{margin-top:0}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.toggle{display:inline-flex;flex-wrap:wrap;background:rgba(255,255,255,.04);border:1px solid var(--line-strong);border-radius:11px;padding:3px;gap:3px;margin:0 0 12px}
+.toggle button{font:600 13px var(--sans);border:0;background:none;color:var(--muted);padding:7px 11px;border-radius:8px;cursor:pointer}
+.toggle button.on{background:var(--accent-soft);color:var(--accent);box-shadow:0 0 14px rgba(110,231,255,.18)}
+.lbl{font:700 12.5px var(--mono);letter-spacing:.02em;color:var(--muted);margin:4px 0 8px}
+table.t{width:100%;border-collapse:collapse;font:500 13.5px var(--mono)}
+table.t th{font:700 12.5px var(--mono);color:var(--muted);text-align:right;padding:5px 6px;border-bottom:1px solid}
+table.t td{text-align:right;padding:6px 6px;border-bottom:1px solid}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t tr.hl td{background:rgba(110,231,255,.1)}
+table.t tr.pick{cursor:pointer}
+table.t tr.pick:hover td{background:rgba(110,231,255,.06)}
+.v-rej{color:var(--pass);font-weight:700}
+.v-keep{color:var(--muted)}
+.v-stop{color:var(--fail);font-weight:700}
+.tnote{font:500 14px var(--sans);color:var(--muted);margin:8px 0 0;line-height:1.45}
+.stage-h{padding:14px 18px 10px;border-bottom:1px solid var(--line)}
+.stage-h h2{margin:0;font-size:17px;letter-spacing:-.01em}
+.stage-h p{margin:3px 0 0;font-size:13.5px;color:var(--muted)}
+.stage-b{position:relative;flex:1;min-height:0}
+#intro,#cv{position:absolute;inset:0;width:100%;height:100%;transition:opacity .5s}
+.hide{opacity:0;pointer-events:none}
+#intro{display:flex;flex-direction:column;justify-content:center;padding:24px;gap:16px;overflow:auto}
+.intro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.icard{border:1px solid var(--line);border-radius:14px;padding:16px}
+.icard .num{font:700 13px var(--mono);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);margin-bottom:10px}
+.icard h3{margin:0 0 6px;font-size:16.5px}
+.icard p{margin:0;font-size:14.5px;line-height:1.5;color:var(--muted)}
+.icard p b{color:var(--ink)}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<link rel="stylesheet" href="../shared/cosmos.css">
+</head>
+<body>
+<div class="cosmos-stars" aria-hidden="true"><i class="s1"></i><i class="s2"></i></div>
+<header class="top">
+  <div class="brand">
+    <a class="back" href="../">← ML Explainers</a>
+    <h1>Multiple testing</h1>
+    <p>Many tests at once: Bonferroni, Holm and Benjamini–Hochberg.</p>
+  </div>
+  <ol class="steps" id="steps">
+    <li>Idea</li><li>Sort</li><li>Bonferroni</li><li>Holm</li><li>BH</li><li>100 drugs</li>
+  </ol>
+  <button class="btn ghost" id="musicBtn" aria-pressed="true">♫ Music on</button>
+  <button class="btn ghost" id="soundBtn" aria-pressed="true">Sound on</button>
+  <button class="btn ghost" id="resetBtn">Restart</button>
+</header>
+
+<main class="layout">
+  <section class="card" id="ctrl"></section>
+  <section class="card" id="tbl"></section>
+  <section class="card code" id="code"></section>
+  <section class="card stage">
+    <div class="stage-h"><h2 id="stTitle"></h2><p id="stSub"></p></div>
+    <div class="stage-b" id="stageB">
+      <div id="intro">
+        <div class="intro-grid">
+          <div class="icard"><div class="num">1</div><h3>One test</h3><p>If nothing is going on, p &lt; 0.05 still happens <b>1 time in 20</b>. That is a false alarm (a Type I error).</p></div>
+          <div class="icard"><div class="num">2</div><h3>Many tests</h3><p>Run 5 independent tests where nothing is going on: at least one false alarm <b>23%</b> of the time. Run 100: <b>99%</b>.</p></div>
+          <div class="icard"><div class="num">3</div><h3>A line for each rank</h3><p>Sort the p-values. Each rule draws a line; p-values under it are <b>discoveries</b>. The rules differ in the line and in how they walk along it.</p></div>
+        </div>
+        <div class="mathgrid">
+          <div class="mcard"><div class="mlab">At least one false alarm (independent tests, every H₀ true)</div><div data-tex="\tip{FWER}{\text{FWER}} = P(\tip{V}{V} \ge 1) = 1 - (1 - \tip{alpha}{\alpha})^{\tip{m}{m}}" data-plain="FWER = P(V ≥ 1) = 1 − (1 − α)^m"></div></div>
+          <div class="mcard"><div class="mlab">Share of discoveries that are false</div><div data-tex="\tip{FDR}{\text{FDR}} = E\!\left(\frac{\tip{V}{V}}{\tip{R}{R}}\right)" data-plain="FDR = E(V / R)"></div></div>
+        </div>
+        <p class="mhint"><b>Hover or tap any symbol</b> to see what it means.</p>
+      </div>
+      <canvas id="cv" class="hide"></canvas>
+    </div>
+  </section>
+</main>
+
+<script>window.MATH_TIPS = {
+ FWER: { name: 'Family-wise error rate', def: 'The chance of at least one false alarm among all m tests. Bonferroni and Holm keep it at or below α. (The formula 1 − (1 − α)^m is for independent tests where every H₀ is true.)' },
+ FDR: { name: 'False discovery rate', def: 'Of the hypotheses you reject, the share you expect to be false alarms (counted as 0 when you reject nothing). Benjamini–Hochberg keeps it at or below q.' },
+ V: { name: 'False discoveries V', def: 'How many true null hypotheses got rejected: false alarms.' },
+ R: { name: 'Discoveries R', def: 'How many null hypotheses got rejected in total, true or false.' },
+ alpha: { name: 'Level α', def: 'The error rate you allow. With one test: the chance of a false alarm.', val: 'α = 0.05 on this page' },
+ m: { name: 'Number of tests m', def: 'How many hypotheses are tested together.', val: 'm = 5 managers, then 100 drugs' },
+ pj: { name: 'p-value p_j', def: 'The p-value of test j, in the original order (manager One, Two, …).' },
+ H0j: { name: 'Null hypothesis H₀ⱼ', def: 'Test j’s “nothing going on”: manager j’s expected excess return is 0.' },
+ pjs: { name: 'Sorted p-value p₍ⱼ₎', def: 'The j-th smallest p-value: p₍₁₎ is the smallest, p₍ₘ₎ the largest.' },
+ j: { name: 'Rank j', def: 'Position after sorting, smallest p-value first.' },
+ Aj: { name: 'Event Aⱼ', def: 'Test j raises a false alarm: H₀ⱼ is true but rejected. Bonferroni makes each P(Aⱼ) at most α/m.' },
+ L: { name: 'Stopping rank L', def: 'Where the walk stops. Holm: the first p-value over its line, walking up; reject every rank before it. BH: the first p-value on or under its line, walking down; reject it and every rank before it.' },
+ q: { name: 'FDR level q', def: 'The false discovery rate you allow. BH’s name for α.', val: 'q = 0.05 on this page' },
+};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="../shared/math.js"></script>
+<script src="../shared/sound.js"></script>
+<script src="../shared/fx.js"></script>
+<script src="../shared/code.js"></script>
+<script src="../shared/stats.js"></script>
+<script src="../shared/multitest.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const TAU = Math.PI * 2;
+const SUB = d => String(d).split('').map(ch => '₀₁₂₃₄₅₆₇₈₉'[ch]).join('');
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+// p-values as people write them: 0.012, 0.0004, 2.7 × 10⁻⁶
+function fp(p) {
+  if (p >= .1) return p.toFixed(3);
+  if (p >= .001) return String(+p.toPrecision(3));
+  const e = Math.floor(Math.log10(p)), c = p / 10 ** e;
+  return `${c.toFixed(1)}×10${String(e).split('').map(ch => SUP[ch]).join('')}`;
+}
+const fl = v => String(+v.toPrecision(3));   // a line's value: 0.01, 0.0125, 0.0167
+
+const D = window.MULTITEST, St = window.Stats;
+const FUND = D.fund, FP = FUND.map(r => r.p), FM = FP.length;
+const METH = { none: 'No correction', bonferroni: 'Bonferroni', holm: 'Holm', BH: 'BH' };
+const MCOL = { none: '#9aa3c7', bonferroni: '#ff6fa8', holm: '#a78bfa', BH: '#6ee7ff' };
+const C_REJ = '#4dffb4', C_WORK = '#ffc46b', C_FALSE = '#ff5d8f';
+const LOG_FUND = -3;                           // bottom of the log axis for the managers: 0.001
+// for the drugs: a whole power of ten below this experiment's smallest p-value and the strictest line (0.01 / 100)
+const logDrug = () => Math.floor(Math.min(Math.log10(Math.min(...drugData().p)), -4) - .15);
+
+const ORDER = ['data', 'sort', 'bonf', 'holm', 'bh', 'drugs'];
+const S = {
+  stage: 'data', reached: 0, busy: false,
+  sortT: 0, sortTo: 0, lowered: false, lowerT0: 0,
+  yLo: LOG_FUND, line: null,                    // line: the drawn line, log10 per rank (eased towards its target)
+  hand: null, hands: {},                                    // the learner's walk in the Holm and BH steps
+  drug: { m1: 30, run: 2, method: 'BH', alpha: .05, reveal: false }, scan: null,
+};
+
+Code.mount('#code', {
+  R: [
+    ['p', 'p <- c(One = 0.006, Two = 0.918, Three = 0.012, Four = 0.601, Five = 0.756)'],
+    ['naive', 'p <= 0.05                                  # no correction'],
+    ['sort', 'sort(p)                                    # smallest first'],
+    ['bonf', 'p.adjust(p, method = "bonferroni") <= 0.05  # p times m'],
+    ['holm', 'p.adjust(p, method = "holm") <= 0.05'],
+    ['bh', 'p.adjust(p, method = "BH") <= 0.05          # controls FDR'],
+    ['', ''],
+    ['sim', '# treated[[j]], control[[j]]: the 10 + 10 mice for drug j'],
+    ['sim', 'pv <- sapply(1:100, function(j) t.test(treated[[j]], control[[j]], var.equal = TRUE)$p.value)'],
+    ['count', 'sapply(c("none", "bonferroni", "holm", "BH"), function(r) sum(p.adjust(pv, r) <= 0.05))'],
+  ],
+});
+
+/* ---------------- what each step shows ---------------- */
+const drugData = () => D.drugs[S.drug.m1][S.drug.run];
+const isDrugs = () => S.stage === 'drugs';
+const pvals = () => isDrugs() ? drugData().p : FP;
+const mNow = () => pvals().length;
+// the line each step aims for, as log10 per rank
+function targetLine() {
+  if (isDrugs()) return St.decide(drugData().p, S.drug.method, S.drug.alpha).lines.map(Math.log10);
+  const meth = S.stage === 'holm' ? 'holm' : S.stage === 'bh' ? 'BH' : S.stage === 'bonf' && S.lowered ? 'bonferroni' : 'none';
+  return St.decide(FP, meth, .05).lines.map(Math.log10);
+}
+const fundMethod = () => S.stage === 'holm' ? 'holm' : S.stage === 'bh' ? 'BH' : S.stage === 'bonf' && S.lowered ? 'bonferroni' : 'none';
+
+/* ---------------- the learner's walk (Holm, BH) ---------------- */
+function startHand(method, fresh) {
+  if (!fresh && S.hands[method]) { S.hand = S.hands[method]; return; }
+  const d = St.decide(FP, method, .05);
+  S.hand = S.hands[method] = { method, d, k: 0, done: false, wrong: null, st: new Array(FM).fill(null) };   // st[rank] = {s, t}
+}
+function answer(under) {
+  const H = S.hand; if (!H || H.done) return;
+  const rank = H.d.walk[H.k], truth = H.d.ok[rank], now = performance.now();
+  if (under !== truth) {
+    H.wrong = { rank, under };
+    Sound.stop(); renderCtrl();
+    const a = $('#ctrl .ask'); if (a) { a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake'); }
+    return;
+  }
+  H.wrong = null;
+  if (H.method === 'holm') {
+    if (truth) { H.st[rank] = { s: 'rej', t: now }; H.k++; Sound.tick(H.k); if (H.k >= FM) H.done = true; }
+    else {
+      H.st[rank] = { s: 'stop', t: now }; H.done = true;
+      for (let r = rank + 1; r < FM; r++) H.st[r] = { s: 'keep', t: now + 250 * (r - rank) };
+      Sound.verdict(true);
+    }
+  } else {
+    if (!truth) { H.st[rank] = { s: 'keep', t: now }; H.k++; Sound.tick(H.k); if (H.k >= FM) H.done = true; }
+    else {
+      H.st[rank] = { s: 'rej', t: now, L: true }; H.done = true;
+      for (let r = rank - 1; r >= 0; r--) H.st[r] = { s: 'rej', t: now + 280 * (rank - r) };
+      Sound.verdict(true);
+    }
+  }
+  if (H.done) S.reached = Math.max(S.reached, ORDER.indexOf(S.stage) + 1);
+  renderAll();
+}
+
+/* ---------------- the replayed walk for the 100 drugs ---------------- */
+function startScan() {
+  const d = St.decide(drugData().p, S.drug.method, S.drug.alpha), m = d.m, ev = [];
+  const dt = Math.min(26, 1700 / Math.max(1, d.walk.length));
+  let t = 0;
+  if (d.method === 'holm') {
+    d.walk.forEach(k => { ev.push({ k, s: d.ok[k] ? 'rej' : 'stop', at: t }); t += dt; });
+    for (let k = d.walk.length; k < m; k++) { ev.push({ k, s: 'keep', at: t }); t += dt * .25; }
+  } else if (d.method === 'BH') {
+    d.walk.forEach(k => { ev.push({ k, s: d.ok[k] ? 'rej' : 'keep', at: t, L: d.ok[k] }); t += dt; });
+    for (let k = d.cut - 2; k >= 0; k--) { ev.push({ k, s: 'rej', at: t }); t += dt * .6; }
+  } else {
+    d.walk.forEach(k => { ev.push({ k, s: d.rejRank[k] ? 'rej' : 'keep', at: t }); t += dt; });
+  }
+  S.scan = { d, ev, t0: performance.now() + 350, end: t, sounded: 0 };
+}
+const scanDone = () => !S.scan || S.scan.told;
+function scanState(now) {
+  const sc = S.scan; if (!sc) return null;
+  const el = now - sc.t0, st = new Array(sc.d.m).fill(null);
+  let cur = -1, n = 0;
+  for (const e of sc.ev) { if (e.at > el) break; st[e.k] = { s: e.s, t: sc.t0 + e.at, L: e.L }; cur = e.k; n++; }
+  if (n > sc.sounded) { if (n % 4 === 0 || n === sc.ev.length) Sound.pop(n, 0); sc.sounded = n; }
+  if (el >= sc.end && !sc.told) { sc.told = true; setTimeout(renderAll, 0); }   // the panel's verdicts appear once the walk ends
+  return { st, cur: el < sc.end + 60 ? cur : -1, done: el >= sc.end };
+}
+
+/* ---------------- canvas ---------------- */
+const cv = $('#cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  const r = cv.getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = Math.max(10, r.width); H = Math.max(10, r.height);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+}
+function geom(m) {
+  const narrow = W < 520, L = narrow ? 54 : 70, R = narrow ? 14 : 26, T = (narrow ? 82 : 76) + (m <= 5 ? 26 : 0), B = m <= 5 ? 72 : 46;
+  const pw = W - L - R, ph = H - T - B, sp = pw / m;
+  return { L, R, T, B, pw, ph, sp, X: pos => L + (pos - .5) * sp, Y: lg => T + ph * clamp(-lg / -S.yLo, 0, 1) };
+}
+function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function label(text, x, y, colr, align = 'left', size = 12.5) {
+  ctx.font = `700 ${size}px JetBrains Mono, monospace`; const w = ctx.measureText(text).width + 12;
+  const x0 = clamp(align === 'left' ? x : align === 'right' ? x - w : x - w / 2, 4, W - w - 4);
+  ctx.fillStyle = 'rgba(6,8,22,.88)'; roundRect(x0, y - size * .9, w, size * 1.8, 6); ctx.fill();
+  ctx.fillStyle = colr; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(text, x0 + 6, y + 1);
+}
+function axes(g, m, sorted) {
+  ctx.font = '500 12px JetBrains Mono, monospace'; ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
+  for (let e = 0; e >= Math.floor(S.yLo + 1e-9); e--) {
+    const y = g.Y(e); if (y > g.T + g.ph + 1) continue;
+    ctx.strokeStyle = e === 0 ? 'rgba(150,172,255,.3)' : 'rgba(140,160,255,.12)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(g.L, y); ctx.lineTo(g.L + g.pw, y); ctx.stroke();
+    ctx.fillStyle = '#8e97bd'; ctx.fillText(e >= -3 ? String(10 ** e) : `10${String(e).split('').map(ch => SUP[ch]).join('')}`, g.L - 8, y);
+  }
+  ctx.fillStyle = '#aab3dc'; ctx.font = '600 12.5px Space Grotesk, sans-serif';
+  if (W < 520) { ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText('p-value (log scale)', 4, g.T - 8); }
+  else { ctx.save(); ctx.translate(14, g.T + g.ph / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('p-value (log scale)', 0, 0); ctx.restore(); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = '#aab3dc'; ctx.font = '600 12.5px Space Grotesk, sans-serif';
+  ctx.fillText(sorted ? 'rank j: smallest p-value first →' : 'manager', g.L + g.pw / 2, g.T + g.ph + (m <= 5 ? 48 : 24));
+  if (m > 5) {
+    ctx.font = '500 11.5px JetBrains Mono, monospace'; ctx.fillStyle = '#8e97bd';
+    [1, 20, 40, 60, 80, 100].forEach(j => ctx.fillText(String(j), g.X(j), g.T + g.ph + 6));
+  }
+}
+// the line: one short step per rank, filled underneath (the "discovery zone")
+function drawLine(g, lg, colr, a, fill, w = 2) {
+  const m = lg.length;
+  ctx.beginPath();
+  lg.forEach((v, k) => { const y = g.Y(v), x0 = g.X(k + 1) - g.sp / 2, x1 = g.X(k + 1) + g.sp / 2; k ? ctx.lineTo(x0, y) : ctx.moveTo(x0, y); ctx.lineTo(x1, y); });
+  if (fill) {
+    ctx.save(); ctx.lineTo(g.X(m) + g.sp / 2, g.T + g.ph); ctx.lineTo(g.X(1) - g.sp / 2, g.T + g.ph); ctx.closePath();
+    const gr = ctx.createLinearGradient(0, g.T, 0, g.T + g.ph); gr.addColorStop(0, 'rgba(77,255,180,.02)'); gr.addColorStop(1, 'rgba(77,255,180,.13)');
+    ctx.fillStyle = gr; ctx.fill(); ctx.restore();
+    ctx.beginPath();
+    lg.forEach((v, k) => { const y = g.Y(v), x0 = g.X(k + 1) - g.sp / 2, x1 = g.X(k + 1) + g.sp / 2; k ? ctx.lineTo(x0, y) : ctx.moveTo(x0, y); ctx.lineTo(x1, y); });
+  }
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = colr; ctx.lineJoin = 'round';
+  [[w * 4, .12], [w, 1]].forEach(([lw, al]) => { ctx.globalAlpha = al * a; ctx.lineWidth = lw; ctx.stroke(); });
+  ctx.restore();
+}
+function dot(x, y, r, state, t, now, ring) {
+  const age = t ? clamp((now - t) / 500, 0, 1) : 1;
+  if (t && age < 1 && state) {         // a ring bursts out when a verdict lands
+    ctx.strokeStyle = state === 'rej' ? C_REJ : state === 'stop' ? C_FALSE : '#8e97bd'; ctx.globalAlpha = 1 - age; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, r + 4 + age * 26, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  if (state === 'rej') FX.ball(ctx, null, { x, y, r: r * (1 + .35 * (1 - age)) }, C_REJ, { glow: true });
+  else if (state === 'keep' || state === 'stop') { ctx.fillStyle = '#4a5275'; ctx.beginPath(); ctx.arc(x, y, r * .85, 0, TAU); ctx.fill(); }
+  else FX.ball(ctx, null, { x, y, r }, '#c9d0f5', { glow: r > 5 });
+  if (state === 'stop') { ctx.strokeStyle = C_FALSE; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(x, y, r + 5, 0, TAU); ctx.stroke(); }
+  if (ring) { ctx.strokeStyle = ring; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r + 3.5, 0, TAU); ctx.stroke(); }
+}
+function beam(g, pos, colr) {
+  const x = g.X(pos), w = Math.max(8, g.sp * .8);
+  const gr = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+  gr.addColorStop(0, 'rgba(110,231,255,0)'); gr.addColorStop(.5, colr); gr.addColorStop(1, 'rgba(110,231,255,0)');
+  ctx.fillStyle = gr; ctx.fillRect(x - w / 2, g.T, w, g.ph);
+}
+
+let lastT = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  // easing by elapsed time, not by frame, so a slow or throttled machine still lands on time
+  const dt = Math.min(1000, lastT ? now - lastT : 16.7); lastT = now;
+  const k = n => 1 - Math.pow(1 - n, dt / 16.7);
+  if (!W || cv.classList.contains('hide')) return;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+  // ease the axis, the sort and the line towards their targets
+  S.yLo = lerp(S.yLo, isDrugs() ? logDrug() : LOG_FUND, k(.08));
+  S.sortT = lerp(S.sortT, S.sortTo, k(.07));
+  const tgt = targetLine();
+  if (!S.line || S.line.length !== tgt.length) S.line = tgt.slice();
+  const u = S.stage === 'bonf' && S.lowered ? clamp((now - S.lowerT0) / 1400, 0, 1) : 1;
+  if (S.stage === 'bonf' && S.lowered && u < 1) S.line = tgt.map(v => lerp(Math.log10(.05), v, ease(u)));
+  else S.line = S.line.map((v, i) => lerp(v, tgt[i], k(.1)));
+  if (isDrugs()) drawDrugs(now); else drawFund(now);
+}
+
+function drawFund(now) {
+  const g = geom(FM), sorted = S.sortT > .5;
+  axes(g, FM, sorted);
+  const meth = fundMethod(), col = MCOL[meth];
+  drawLine(g, S.line, col, .95, true, 2.2);
+  // where each manager sits: original slot (One..Five) → its rank
+  const ord = St.order(FP), rankOf = new Array(FM); ord.forEach((i, r) => { rankOf[i] = r; });
+  const H_ = S.hand && S.hand.method === (S.stage === 'holm' ? 'holm' : 'BH') && (S.stage === 'holm' || S.stage === 'bh') ? S.hand : null;
+  if (H_ && !H_.done) { const r = H_.d.walk[H_.k]; beam(g, r + 1, 'rgba(110,231,255,.16)'); }
+  // values of the line at each rank (small labels), when it differs by rank or once lowered
+  if (S.sortT > .9) {
+    const vals = St.decide(FP, meth, .05).lines;
+    vals.forEach((v, r) => {
+      const hot = H_ && !H_.done && H_.d.walk[H_.k] === r;
+      if (meth === 'none' || meth === 'bonferroni') { if (r === FM - 1) label(`${meth === 'none' ? 'α' : 'α/m'} = ${fl(v)}`, g.X(r + 1) + g.sp / 2, g.Y(Math.log10(v)) - 16, col, 'right'); }
+      else {
+        const tight = g.sp < 96;            // phones: the word "line" once, at the left, and the values alone
+        ctx.font = `700 ${hot ? (tight ? 12.5 : 14) : (tight ? 11 : 12.5)}px JetBrains Mono, monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillStyle = hot ? '#fff' : col; ctx.fillText((tight ? '' : 'line ') + fl(v), g.X(r + 1), g.T + g.ph + 25);
+        if (tight && r === 0) { ctx.textAlign = 'right'; ctx.fillStyle = col; ctx.font = '700 11px JetBrains Mono, monospace'; ctx.fillText('line', g.L - 8, g.T + g.ph + 25); }
+        if (hot) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(g.X(r + 1) - g.sp / 2, g.Y(Math.log10(v))); ctx.lineTo(g.X(r + 1) + g.sp / 2, g.Y(Math.log10(v))); ctx.stroke(); }
+      }
+    });
+  } else label('α = 0.05', g.L + g.pw, g.Y(S.line[0]) - 16, col, 'right');
+  for (let i = 0; i < FM; i++) {
+    const r = rankOf[i], pos = lerp(i + 1, r + 1, ease(clamp(S.sortT, 0, 1)));
+    const x = g.X(pos), y = g.Y(Math.log10(FP[i]));
+    let st = null, t = 0, L = false;
+    if (meth === 'none') st = FP[i] <= .05 ? 'rej' : 'keep';
+    else if (meth === 'bonferroni') st = Math.log10(FP[i]) <= S.line[r] + 1e-9 ? 'rej' : 'keep';
+    else if (H_ && H_.st[r] && H_.st[r].t <= now) { st = H_.st[r].s; t = H_.st[r].t; L = H_.st[r].L; }
+    dot(x, y, W < 520 ? 9 : 12, st, t, now);
+    const nm = FUND[i].manager;
+    label(nm, x, y - 26, st === 'rej' ? C_REJ : st === 'keep' || st === 'stop' ? '#8e97bd' : '#e9ecff', 'center', 13);
+    ctx.font = '600 12.5px JetBrains Mono, monospace'; ctx.textBaseline = 'top'; ctx.fillStyle = '#c9d0f5'; ctx.fillText(fp(FP[i]), x, y + 17);
+    if (sorted) { ctx.fillStyle = '#8e97bd'; ctx.font = '600 12.5px JetBrains Mono, monospace'; ctx.fillText(`p(${r + 1})`, g.X(r + 1), g.T + g.ph + 6); }
+    if (st === 'stop') label('stop: L = ' + (r + 1), x + 18, y + 2, C_FALSE);
+    if (L) label('L = ' + (r + 1), x + 18, y + 2, C_REJ);
+  }
+  const n = FP.filter((p, i) => { const r = rankOf[i]; return meth === 'none' ? p <= .05 : meth === 'bonferroni' ? Math.log10(p) <= S.line[r] + 1e-9 : H_ && H_.st[r] && H_.st[r].t <= now && H_.st[r].s === 'rej'; }).length;
+  label(`${METH[meth]}: ${n} discover${n === 1 ? 'y' : 'ies'}`, 14, 22, col);
+  label(meth === 'none' ? 'P(any false alarm) = 23% for 5 tests' : meth === 'BH' ? 'keeps the false discovery rate ≤ 0.05' : 'keeps P(any false alarm) ≤ 0.05', 14, 50, meth === 'none' ? '#ffb3c8' : '#c9d0f5');
+}
+
+function drawDrugs(now) {
+  const dd = drugData(), m = dd.p.length, g = geom(m);
+  axes(g, m, true);
+  const d = St.decide(dd.p, S.drug.method, S.drug.alpha);
+  // the other three rules, faint, for comparison
+  Object.keys(METH).forEach(mt => { if (mt !== S.drug.method) drawLine(g, St.decide(dd.p, mt, S.drug.alpha).lines.map(Math.log10), MCOL[mt], .28, false, 1.2); });
+  drawLine(g, S.line, MCOL[S.drug.method], 1, true, 2.2);
+  const sc = scanState(now);
+  if (sc && sc.cur >= 0) beam(g, sc.cur + 1, 'rgba(110,231,255,.22)');
+  const r = W < 520 ? 2.6 : 4;
+  let above = -1, lRank = -1;
+  for (let k = 0; k < m; k++) {
+    const i = d.order[k], lg = Math.log10(dd.p[i]), clipped = lg < S.yLo;
+    const st = sc ? sc.st[k] : null;
+    const ring = S.drug.reveal ? (dd.works[i] ? C_WORK : null) : null;
+    dot(g.X(k + 1), g.Y(lg), r, st && st.s, st && st.t, now, ring);
+    if (clipped) { ctx.fillStyle = '#c9d0f5'; ctx.font = '700 10px JetBrains Mono'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('↓', g.X(k + 1), g.Y(lg) + 6); }
+    if (S.drug.reveal && st && st.s === 'rej' && !dd.works[i]) {   // a false discovery
+      const x = g.X(k + 1), y = g.Y(lg), s = r + 4;
+      ctx.strokeStyle = C_FALSE; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(x - s, y - s); ctx.lineTo(x + s, y + s); ctx.moveTo(x + s, y - s); ctx.lineTo(x - s, y + s); ctx.stroke();
+    }
+    if (sc && sc.done && d.method === 'BH' && d.rejRank[k] && !d.ok[k] && above < 0) above = k;
+    if (st && st.L) lRank = k;
+  }
+  if (lRank >= 0 && sc && sc.done) label(`L = ${lRank + 1}`, g.X(lRank + 1) + 10, g.Y(Math.log10(d.sorted[lRank])) + 22, C_REJ);
+  if (above >= 0) {
+    const x = g.X(above + 1), y = g.Y(Math.log10(d.sorted[above]));
+    ctx.strokeStyle = '#ffc46b'; ctx.lineWidth = 2; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(x, y, 13, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+    label(`rank ${above + 1}: above its line, still rejected`, x - 16, y - 26, '#ffe2b0', 'right');
+  }
+  const done = !sc || sc.done, n = d.count, V = d.reject.filter((x, i) => x && !dd.works[i]).length;
+  label(`${METH[S.drug.method]} at ${S.drug.method === 'BH' ? 'q' : 'α'} = ${S.drug.alpha}: ${done ? n : '…'} discoveries`, 14, 22, MCOL[S.drug.method]);
+  if (S.drug.reveal && done) label(W < 520 ? `${V} false (✕) · gold = works` : `${V} false (red ✕) · gold rings: the ${S.drug.m1} drugs that work`, 14, 50, V ? '#ffb3c8' : '#c9d0f5');
+  else label(`faint lines: the other three rules`, 14, 50, '#8e97bd');
+}
+
+/* ---------------- panels ---------------- */
+const TITLES = {
+  data:  ['When you test many things', 'Three ideas. Start in the panel on the left.'],
+  sort:  ['Five fund managers', 'p-values on a log scale: each gridline is 10 times smaller than the one above.'],
+  bonf:  ['Bonferroni: one strict line', 'Every manager has to beat α / m.'],
+  holm:  ['Holm: a staircase, walked upwards', 'Answer in the panel: is the lit p-value under its line or over it?'],
+  bh:    ['Benjamini–Hochberg: a ramp, walked downwards', 'Answer in the panel: is the lit p-value under its line or over it?'],
+  drugs: ['100 drug candidates', 'Change the rule, the level or how many drugs really work. The line redraws and the walk replays.'],
+};
+function setStage(st) {
+  S.stage = st; S.reached = Math.max(S.reached, ORDER.indexOf(st));
+  Sound.mood(st === 'data' ? 'intro' : st === 'drugs' ? 'forest' : 'build');
+  const k = ORDER.indexOf(st);
+  document.querySelectorAll('#steps li').forEach((li, i) => { li.classList.toggle('active', i === k); li.classList.toggle('done', i !== k && i <= S.reached); li.classList.toggle('reach', i <= S.reached && i !== k); });
+  $('#stTitle').textContent = TITLES[st][0]; $('#stSub').textContent = TITLES[st][1];
+  $('#intro').classList.toggle('hide', st !== 'data'); $('#cv').classList.toggle('hide', st === 'data');
+  if (st !== 'sort' && st !== 'data') S.sortTo = 1;
+  if (st === 'holm') startHand('holm');
+  if (st === 'bh') startHand('BH');
+  if (st === 'drugs') startScan();
+  Code.focus({ data: ['p'], sort: ['p', 'naive', 'sort'], bonf: ['bonf'], holm: ['holm'], bh: ['bh'], drugs: ['sim', 'count'] }[st]);
+  renderAll(); requestAnimationFrame(resize);
+}
+document.querySelectorAll('#steps li').forEach((li, i) => li.addEventListener('click', () => { if (i <= S.reached && !S.busy && ORDER[i] !== S.stage) { Sound.ui(); setStage(ORDER[i]); } }));
+function renderAll() { renderCtrl(); renderTbl(); }
+
+function renderTbl() {
+  const st = S.stage; let h = '';
+  if (st === 'data') { $('#tbl').innerHTML = ''; return; }
+  if (st === 'drugs') {
+    const dd = drugData(), lr = D.longrun[S.drug.m1];
+    h = `<div class="lbl">This experiment · ${S.drug.m1} of 100 really work</div><table class="t"><tr><th>Rule</th><th>Discoveries R</th><th>False V</th><th>Real found</th></tr>${
+      Object.keys(METH).map(mt => {
+        const d = St.decide(dd.p, mt, S.drug.alpha), V = d.reject.filter((x, i) => x && !dd.works[i]).length;
+        return `<tr class="pick${mt === S.drug.method ? ' hl' : ''}" data-meth="${mt}"><td style="color:${MCOL[mt]}">${METH[mt]}</td><td>${d.count}</td><td>${S.drug.reveal ? `<span class="${V ? 'v-stop' : ''}">${V}</span>` : '?'}</td><td>${S.drug.reveal ? d.count - V : '?'}</td></tr>`;
+      }).join('')}</table>
+      <div class="lbl" style="margin-top:14px">In the long run · 2,000 more experiments at 0.05</div>
+      <table class="t"><tr><th>Rule</th><th>P(V ≥ 1)</th><th>E(V / R)</th><th>Real found</th></tr>${
+      Object.keys(METH).map(mt => `<tr class="${mt === S.drug.method ? 'hl' : ''}"><td style="color:${MCOL[mt]}">${METH[mt]}</td><td>${(lr[mt].fwer * 100).toFixed(1)}%</td><td>${(lr[mt].fdr * 100).toFixed(1)}%</td><td>${lr[mt].found.toFixed(1)}</td></tr>`).join('')}</table>
+      <p class="tnote">${longRunNote(lr)}</p>`;
+  } else {
+    const sorted = S.sortTo > .5 || st !== 'sort';
+    const meth = fundMethod(), d = St.decide(FP, meth, .05);
+    const verdict = r => {
+      if (meth === 'none' || meth === 'bonferroni') return d.rejRank[r] ? '<span class="v-rej">reject</span>' : '<span class="v-keep">keep</span>';
+      const x = S.hand && S.hand.st[r]; if (!x) return '';
+      return x.s === 'rej' ? '<span class="v-rej">reject</span>' : x.s === 'stop' ? '<span class="v-stop">stop</span>' : '<span class="v-keep">keep</span>';
+    };
+    if (!sorted) h = `<div class="lbl">From the slides · excess return, % per month</div><table class="t"><tr><th>Manager</th><th>Mean</th><th>s</th><th>t</th><th>p-value</th></tr>${
+      FUND.map(r => `<tr><td>${r.manager}</td><td>${r.mean.toFixed(1)}</td><td>${r.s.toFixed(1)}</td><td>${r.t.toFixed(2)}</td><td>${r.p.toFixed(3)}</td></tr>`).join('')}</table>`;
+    else h = `<div class="lbl">Sorted · ${METH[meth]}${meth === 'none' ? '' : ' line'}</div><table class="t"><tr><th>Rank j</th><th>Manager</th><th>p₍ⱼ₎</th><th>Line</th><th>Verdict</th></tr>${
+      d.order.map((i, r) => `<tr class="${S.hand && !S.hand.done && (st === 'holm' || st === 'bh') && S.hand.d.walk[S.hand.k] === r ? 'hl' : ''}"><td>${r + 1}</td><td>${FUND[i].manager}</td><td>${fp(FP[i])}</td><td style="color:${MCOL[meth]}">${fl(d.lines[r])}</td><td>${verdict(r)}</td></tr>`).join('')}</table>`;
+  }
+  $('#tbl').innerHTML = h;
+}
+
+// what the long-run table shows for the setting on screen, from its own numbers
+function longRunNote(lr) {
+  const pc = v => (v * 100).toFixed(1) + '%', m1 = S.drug.m1;
+  let t = m1 === 0
+    ? `With no drug that works, every discovery is false, so the two error rates are the same number. No correction makes at least one false discovery ${pc(lr.none.fwer)} of the time; for the three corrected rules it is ${pc(Math.min(lr.bonferroni.fwer, lr.holm.fwer, lr.BH.fwer))} to ${pc(Math.max(lr.bonferroni.fwer, lr.holm.fwer, lr.BH.fwer))}.`
+    : `P(V ≥ 1) is the FWER: Bonferroni and Holm keep it under 5% (${pc(lr.bonferroni.fwer)} and ${pc(lr.holm.fwer)} here). E(V / R) is the FDR: BH keeps it under 5% (${pc(lr.BH.fdr)} here), and finds ${lr.BH.found.toFixed(1)} of the ${m1} drugs that work on average, against ${lr.holm.found.toFixed(1)} for Holm.`;
+  if (m1 && lr.none.fdr <= .05) t += ` With this many real drugs even no correction has a low FDR (${pc(lr.none.fdr)}), but at least one false discovery ${pc(lr.none.fwer)} of the time; BH’s 5% holds however many drugs work.`;
+  if (S.drug.alpha !== .05) t += ` This table is always at 0.05; the table above uses ${S.drug.alpha}.`;
+  return t;
+}
+const kick = t => `<div class="kicker">${t}</div>`;
+function askBox() {
+  const H = S.hand, rank = H.d.walk[H.k], p = H.d.sorted[rank], ln = H.d.lines[rank], j = rank + 1;
+  const lineTxt = H.method === 'holm' ? `0.05 / (5 + 1 − ${j}) = ${fl(ln)}` : `${j} × 0.05 / 5 = ${fl(ln)}`;
+  const opts = H.method === 'holm' ? ['Under: reject, go up', 'Over: stop here'] : ['Under: stop, reject it and all below', 'Over: keep walking down'];
+  let w = '';
+  if (H.wrong) w = `<div class="callout bad">Look again: ${fp(p)} is <b>${H.d.ok[rank] ? 'under' : 'over'}</b> ${fl(ln)}.</div>`;
+  return `<div class="ask"><p class="q">Rank <b>j = ${j}</b>: is p₍${SUB(j)}₎ = <b>${fp(p)}</b> under its line ${lineTxt}?</p>${w}
+    <div class="row"><button class="btn primary" data-act="ans" data-v="1">${opts[0]}</button><button class="btn" data-act="ans" data-v="0">${opts[1]}</button></div></div>`;
+}
+function renderCtrl() {
+  const st = S.stage; let h = '';
+  if (st === 'data') h = kick('Step 1 · The idea') + `<h3>Test many things, get false alarms</h3>
+      <p>A p-value under 0.05 means: if nothing were going on, data this extreme would turn up less than 1 time in 20. For <b>one</b> test, that is a fair bar.</p>
+      <p>Test 100 things and about 5 of the useless ones pass anyway. This page shows three ways to raise the bar: <b>Bonferroni</b>, <b>Holm</b> and <b>Benjamini–Hochberg</b>.</p>
+      <div class="row"><button class="btn primary" data-act="go" data-v="sort">Meet the 5 fund managers →</button></div>`;
+  else if (st === 'sort') {
+    h = kick('Step 2 · Sort') + `<h3>Five managers, five tests</h3>
+      <p>Each manager’s excess return was tested against H₀: <i>expected excess return = 0</i>. Each dot is a p-value.</p>
+      <div class="callout">With no correction, <b>One</b> and <b>Three</b> are significant at 0.05. But if every manager’s expected excess return were 0 (and the tests independent), at least one would come out significant <b>22.6%</b> of the time, not 5%.</div>
+      <div class="fml" data-tex="\\tip{FWER}{\\text{FWER}} = 1 - (1 - \\tip{alpha}{\\alpha})^{\\tip{m}{m}} = 1 - 0.95^{5} = 0.226" data-plain="FWER = 1 − (1 − α)^m = 1 − 0.95⁵ = 0.226"></div>
+      <p>Every rule on this page starts the same way: <b>sort</b> the p-values, smallest first.</p>
+      <div class="row">${S.sortTo ? `<button class="btn primary" data-act="go" data-v="bonf">Bonferroni →</button><button class="btn ghost sm" data-act="unsort">Unsort</button>` : `<button class="btn primary" data-act="sort">Sort them</button>`}</div>`;
+  } else if (st === 'bonf') {
+    h = kick('Step 3 · Bonferroni') + `<h3>Divide the bar by m</h3>
+      <p>To keep the chance of <b>any</b> false alarm at α = 0.05, Bonferroni tests each of the m = 5 managers at α / m = 0.01:</p>
+      <div class="fml" data-tex="\\text{reject } \\tip{H0j}{H_{0j}} \\text{ if } \\tip{pj}{p_j} \\le \\frac{\\tip{alpha}{\\alpha}}{\\tip{m}{m}} = \\frac{0.05}{5} = 0.01" data-plain="reject H0j if p_j ≤ α/m = 0.01"></div>
+      ${S.lowered && !S.lowering ? `<p class="found">✓ Only One survives: 0.006 &lt; 0.01. Three’s 0.012 is now over the line.</p>
+      <p>Why it works: “a false alarm somewhere” is the union of the events A<sub>j</sub>, and a union is never more likely than the sum of its parts:</p>
+      <div class="fml" data-tex="P\\Big(\\bigcup_{j=1}^{\\tip{m}{m}} \\tip{Aj}{A_j}\\Big) \\le \\sum_{j=1}^{\\tip{m}{m}} P(\\tip{Aj}{A_j}) \\le \\tip{m}{m} \\cdot \\frac{\\tip{alpha}{\\alpha}}{\\tip{m}{m}} = \\tip{alpha}{\\alpha}" data-plain="P(∪ A_j) ≤ Σ P(A_j) ≤ m · α/m = α"></div>
+      <p class="note">R’s <b>p.adjust(p, "bonferroni")</b> multiplies each p-value by m instead of dividing the line, then you compare with 0.05: the same decision. The price: with m = 10,000 the line is 0.000005, and real effects get missed too.</p>
+      <div class="row"><button class="btn primary" data-act="go" data-v="holm">Holm: a smarter line →</button></div>`
+      : `<div class="row"><button class="btn primary" data-act="lower" ${S.lowering ? 'disabled' : ''}>${S.lowering ? 'Watch the dots…' : 'Lower the line to 0.01'}</button></div>`}`;
+  } else if (st === 'holm') {
+    const H = S.hand;
+    h = kick('Step 4 · Holm') + `<h3>Walk up, stop at the first miss</h3>
+      <p>Holm gives the smallest p-value the strictest line, α / m, then relaxes it one rank at a time: α / (m + 1 − j). Start at rank 1 and walk up.</p>
+      <div class="fml" data-tex="\\tip{L}{L} = \\min\\Big\\{ \\tip{j}{j} : \\tip{pjs}{p_{(j)}} > \\frac{\\tip{alpha}{\\alpha}}{\\tip{m}{m} + 1 - \\tip{j}{j}} \\Big\\}" data-plain="L = min{ j : p(j) > α/(m+1−j) }"></div>
+      <p>The first p-value <b>over</b> its line is L. Reject every rank before it.</p>
+      ${H.done ? `<p class="found">✓ Holm rejects One and Three, and stops at rank 3.</p>
+      <p>Same guarantee as Bonferroni (P(any false alarm) ≤ 0.05), yet Three survives: at rank 2 its line is 0.0125, not 0.01. Holm never rejects fewer than Bonferroni.</p>
+      <div class="row"><button class="btn primary" data-act="go" data-v="bh">Benjamini–Hochberg →</button><button class="btn ghost sm" data-act="redo">Walk it again</button></div>` : askBox()}`;
+  } else if (st === 'bh') {
+    const H = S.hand;
+    h = kick('Step 5 · Benjamini–Hochberg') + `<h3>Walk down, stop at the first hit</h3>
+      <p>BH controls a different error: the <b>false discovery rate</b>, the share of your discoveries you expect to be false. Its line grows in proportion to rank, q · j / m: a straight line on an ordinary axis, curved here because the axis is logarithmic.</p>
+      <div class="fml" data-tex="\\tip{L}{L} = \\max\\Big\\{ \\tip{j}{j} : \\tip{pjs}{p_{(j)}} \\le \\frac{\\tip{q}{q}\\,\\tip{j}{j}}{\\tip{m}{m}} \\Big\\}" data-plain="L = max{ j : p(j) ≤ q·j/m }"></div>
+      <p>It walks the <b>other way</b>: start at the largest p-value and come down. The first one on or under its line is L. Reject it and every rank before it.</p>
+      ${H.done ? `<p class="found">✓ BH also rejects One and Three.</p>
+      <div class="callout">Holm stops at the first p-value <b>over</b> its line, walking up. BH stops at the first one <b>under</b> its line, walking down. So BH can reject a p-value that sits <b>above</b> its own line, when a bigger one further up is under. Watch for one in the next step.</div>
+      <div class="row"><button class="btn primary" data-act="go" data-v="drugs">Test 100 drugs →</button><button class="btn ghost sm" data-act="redo">Walk it again</button></div>` : askBox()}`;
+  } else if (st === 'drugs') {
+    const dd = drugData(), d = St.decide(dd.p, S.drug.method, S.drug.alpha), V = d.reject.filter((x, i) => x && !dd.works[i]).length;
+    const aboveK = d.method === 'BH' ? d.rejRank.findIndex((r, k) => r && !d.ok[k]) : -1;
+    h = kick('Step 6 · 100 drugs') + `<h3>Now test 100 drugs</h3>
+      <p>Each of 100 drug candidates was tried on 10 treated and 10 control mice, with the same two-sample t-test. It is a simulation, so we know the truth: <b>${S.drug.m1}</b> really work.</p>
+      <div class="lbl">Rule</div><div class="toggle">${Object.keys(METH).map(mt => `<button class="${S.drug.method === mt ? 'on' : ''}" data-act="meth" data-v="${mt}">${METH[mt]}</button>`).join('')}</div>
+      <div class="lbl">Level α (q for BH)</div><div class="toggle">${D.alphas.map(a => `<button class="${S.drug.alpha === a ? 'on' : ''}" data-act="alpha" data-v="${a}">${a}</button>`).join('')}</div>
+      <div class="lbl">Drugs that really work</div><div class="toggle">${D.m1.map(n => `<button class="${S.drug.m1 === n ? 'on' : ''}" data-act="m1" data-v="${n}">${n}</button>`).join('')}</div>
+      <div class="row" style="margin:0 0 12px"><button class="btn" data-act="run">Next experiment →</button><span class="note" style="margin:0">experiment ${S.drug.run + 1} of ${D.drugs[S.drug.m1].length}</span><button class="btn ${S.drug.reveal ? 'on' : ''}" data-act="reveal">${S.drug.reveal ? 'Hide' : 'Reveal'} which work</button></div>
+      ${!scanDone() ? `<p class="note">The rule is walking the sorted p-values…</p>` : ''}
+      ${aboveK >= 0 && scanDone() ? `<div class="callout">Rank <b>${aboveK + 1}</b> is above its line but still rejected: BH stopped at rank <b>${d.cut}</b>, further up, and rejects everything below it.</div>` : ''}
+      ${S.drug.reveal && scanDone() ? `<p>${d.count ? `${V} of the ${d.count} discoveries are false: <b>${Math.round(100 * V / d.count)}%</b>.` : 'No discoveries, so no false ones.'} ${S.drug.method === 'none' ? 'That is what “no correction” costs.' : ''}</p>` : `<p>Press <b>Reveal</b> to ring the drugs that really work (gold) and cross out false discoveries (red).</p>`}
+      <p class="note">Try 60 drugs that work: Holm sometimes finds one or two more than Bonferroni (${(D.longrun[60].holm.found - D.longrun[60].bonferroni.found).toFixed(1)} more on average), because each rejection relaxes the line for the next rank. Try 0: every discovery is false, and only the corrected rules stay quiet.</p>
+      <div class="row"><a class="btn ghost sm" href="../">All explainers</a><a class="btn ghost sm" href="../kaplan-meier/">Next: Kaplan–Meier →</a></div>`;
+  }
+  $('#ctrl').innerHTML = h;
+  if (window.MathTips) MathTips.render($('#ctrl'));
+}
+$('#ctrl').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const a = b.dataset.act, v = b.dataset.v;
+  if (a === 'go') { Sound.unlock(); setStage(v); }
+  else if (a === 'sort') { S.sortTo = 1; Sound.whoosh(0); renderAll(); }
+  else if (a === 'unsort') { S.sortTo = 0; Sound.ui(); renderAll(); }
+  else if (a === 'lower') { S.lowered = S.lowering = true; S.lowerT0 = performance.now(); Sound.whoosh(0); setTimeout(() => { S.lowering = false; Sound.verdict(true); renderAll(); }, 1450); S.reached = Math.max(S.reached, 3); renderAll(); }
+  else if (a === 'ans') answer(v === '1');
+  else if (a === 'redo') { startHand(S.hand.method, true); Sound.ui(); renderAll(); }
+  else if (a === 'meth' || a === 'alpha' || a === 'm1' || a === 'run') {
+    if (a === 'meth') S.drug.method = v;
+    if (a === 'alpha') S.drug.alpha = +v;
+    if (a === 'm1') { S.drug.m1 = +v; S.drug.run = 0; }
+    if (a === 'run') S.drug.run = (S.drug.run + 1) % D.drugs[S.drug.m1].length;
+    Sound.select(); startScan(); renderAll();
+  }
+  else if (a === 'reveal') { S.drug.reveal = !S.drug.reveal; Sound.ui(); renderAll(); }
+});
+$('#tbl').addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-meth]'); if (!tr) return;
+  S.drug.method = tr.dataset.meth; Sound.select(); startScan(); renderAll();
+});
+
+Sound.bindButtons({ music: '#musicBtn', sfx: '#soundBtn' });
+$('#resetBtn').addEventListener('click', () => { location.hash = ''; location.reload(); });
+window.addEventListener('hashchange', () => location.reload());
+new ResizeObserver(resize).observe($('#stageB'));
+// deep links: #sort, #bonferroni, #holm, #bh, #drugs
+const HASH = { sort: 'sort', bonferroni: 'bonf', holm: 'holm', bh: 'bh', drugs: 'drugs' };
+const k0 = ORDER.indexOf(HASH[location.hash.slice(1)]);
+if (k0 >= 1) { if (k0 >= 2) { S.sortT = S.sortTo = 1; } if (k0 >= 3) S.lowered = true; S.reached = k0; setStage(ORDER[k0]); } else setStage('data');
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

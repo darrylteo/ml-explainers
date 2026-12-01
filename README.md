@@ -1,8 +1,8 @@
 # ML Explainers
 
-[![The ML Explainers gallery: five explainer cards on a dark starfield](docs/gallery.png)](https://ml-explainers.sutdpm.workers.dev)
+[![The ML Explainers gallery: seven explainer cards on a dark starfield](docs/gallery.png)](https://ml-explainers.sutdpm.workers.dev)
 
-Hands-on, animated explainers for teaching machine learning. Each one starts with a 10-row table: the learner builds the first model by hand, then watches the algorithm repeat the recipe at full scale. A code panel beside each step shows the matching R or Python line.
+Hands-on, animated explainers for teaching machine learning and statistics. Each one starts with a small example worked by hand, then watches the algorithm repeat the recipe at full scale. A code panel beside each step shows the matching R or Python line.
 
 **Live:** https://ml-explainers.sutdpm.workers.dev
 
@@ -13,5 +13,7 @@ Hands-on, animated explainers for teaching machine learning. Each one starts wit
 | [Hierarchical clustering](site/hierarchical-clustering/index.html) | Merges 10 cities from `pollution.csv` one pair at a time by Ward's rule (with the merge cost shown), watches `hclust` merge all 60 on 16 columns, drags a cut line across the dendrogram to choose k, then switches `scale()` off and sees density take over. |
 | [PCA](site/pca/index.html) | Turns a screen between two suns until 10 planets' shadows spread widest (PC1), adds PC2, finds PC1 in a 3-D cloud and then PC2 and PC3 with the same suns, compares four views, reads the 16 components, then turns the PC1–PC2 map into a landscape of any column and plays "guess where this city sits". |
 | [Eigenvectors](site/eigenvectors/index.html) | Watches the spread matrix of the same 10 cities stretch a ring of arrows, hunts for the two arrows it does not turn, sees that their stretch is the shadows' spread from the PCA page, then repeats A·v until any arrow swings to PC1 (the power method). |
+| [Multiple testing](site/multiple-testing/index.html) | Sorts the 5 fund managers' p-values from the Week 12 slides, lowers Bonferroni's line, walks Holm's staircase up and Benjamini–Hochberg's ramp down (answering "under or over the line?" at each rank), then tests 100 simulated drugs under each rule and reveals which discoveries were false. |
+| [Kaplan–Meier](site/kaplan-meier/index.html) | Follows 103 Stanford heart-transplant patients from the Week 12 lab, compares two wrong one-year survival estimates, builds the curve by hand over the first 12 days (including the censored patient on day 11 and the lab's 88/89), then reads the full `survfit` curve, its 95% band and the median. |
 
 Each explainer is a single HTML file with no build step: open it in a browser, or host the `site/` folder anywhere.

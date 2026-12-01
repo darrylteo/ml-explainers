@@ -37,7 +37,7 @@ footer a{color:var(--accent)}
 <main>
   <div class="kicker">Interactive · build it yourself</div>
   <h1>ML Explainers</h1>
-  <p class="lede">Hands-on animations for teaching machine learning. Build the first model by hand on a 10-row table, then watch the algorithm take over at full scale.</p>
+  <p class="lede">Hands-on animations for teaching machine learning and statistics. Work the first steps by hand on a small example, then watch the algorithm take over at full scale.</p>
   <div class="grid" id="grid"></div>
   <footer>Source on <a href="https://github.com/darrylteo/ml-explainers">GitHub</a>.</footer>
 </main>
@@ -73,6 +73,17 @@ const thumbs = {
     <line x1="40" y1="136" x2="260" y2="20" style="stroke:#4dffb4;stroke-width:2;filter:drop-shadow(0 0 5px #4dffb4)"/>
     <line x1="150" y1="78" x2="185" y2="59" style="stroke:var(--accent);stroke-width:3"/><line x1="150" y1="78" x2="230" y2="36" style="stroke:#ff6fa8;stroke-width:2;stroke-dasharray:5 3"/>
     <text x="262" y="42" text-anchor="end" style="font:700 11px var(--mono);fill:#4dffb4">A·v = λv</text></svg>`,
+  multi: `<svg viewBox="0 0 300 150">
+    <path d="M30 128 L30 112 L60 112 L60 98 L90 98 L90 86 L120 86 L120 76 L150 76 L150 68 L180 68 L180 61 L210 61 L210 55 L240 55 L240 50 L270 50" style="fill:none;stroke:var(--accent);stroke-width:2;filter:drop-shadow(0 0 5px var(--accent))"/>
+    ${[[45, 120], [75, 106], [105, 78], [135, 84], [165, 46], [195, 36], [225, 28], [255, 22]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="5" class="${i < 4 ? 'p' : 'n'}" ${i < 4 ? 'style="filter:drop-shadow(0 0 4px #4dffb4)"' : ''}/>`).join('')}
+    <circle cx="105" cy="78" r="10" style="fill:none;stroke:#ffc46b;stroke-dasharray:3 3"/>
+    <text x="270" y="140" text-anchor="end" style="font:700 11px var(--mono);fill:var(--accent)">q·j / m</text></svg>`,
+  km: `<svg viewBox="0 0 300 150">
+    <path d="M30 22 L30 22 L58 22 L58 40 L84 40 L84 58 L112 58 L112 70 L150 70 L150 84 L196 84 L196 96 L270 96" style="fill:none;stroke:#4dffb4;stroke-width:2.2;filter:drop-shadow(0 0 5px #4dffb4)"/>
+    <path d="M30 22 L58 22 L58 30 L84 30 L84 44 L112 44 L112 54 L150 54 L150 66 L196 66 L196 76 L270 76 L270 116 L196 116 L196 108 L150 108 L150 98 L112 98 L112 86 L84 86 L84 70 L58 70 L58 52 L30 52 Z" style="fill:#4dffb4;opacity:.1"/>
+    ${[130, 172, 232, 254].map(x => `<line x1="${x}" x2="${x}" y1="${x < 150 ? 64 : x < 196 ? 78 : 90}" y2="${x < 150 ? 76 : x < 196 ? 90 : 102}" style="stroke:#ffc46b;stroke-width:2"/>`).join('')}
+    <line x1="30" x2="270" y1="76" y2="76" style="stroke:#ffc46b;stroke-dasharray:3 4;opacity:.5"/>
+    <text x="270" y="134" text-anchor="end" style="font:700 11px var(--mono);fill:#ffc46b">| censored</text></svg>`,
 };
 const EXPLAINERS = [
   { href: 'random-forest/', title: 'Random Forest', thumb: 'forest',
@@ -90,6 +101,12 @@ const EXPLAINERS = [
   { href: 'eigenvectors/', title: 'Eigenvectors', thumb: 'eigen',
     text: 'Watch a matrix stretch arrows, hunt for the ones it does not turn, see that their stretch is PCA’s spread, then push any arrow until it swings to PC1.',
     tags: ['linear algebra', 'eigen', 'power method'] },
+  { href: 'multiple-testing/', title: 'Multiple testing', thumb: 'multi',
+    text: 'Sort 5 fund managers’ p-values, lower Bonferroni’s line, walk Holm’s staircase up and Benjamini–Hochberg’s ramp down, then test 100 drugs and count the false discoveries.',
+    tags: ['hypothesis tests', 'FWER', 'FDR'] },
+  { href: 'kaplan-meier/', title: 'Kaplan–Meier', thumb: 'km',
+    text: 'Follow 103 heart-transplant patients, see why the censored ones break simple percentages, multiply the survival curve day by day, then read the median and one-year survival.',
+    tags: ['survival', 'censoring', 'survfit'] },
 ];
 document.getElementById('grid').innerHTML = EXPLAINERS.map(e => `
   <a class="card" href="${e.href}">

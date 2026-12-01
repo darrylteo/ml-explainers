@@ -5,8 +5,8 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "node tests/check.mjs && node tests/notation.mjs",
-    "reference": "Rscript tests/reference.R"
+    "test": "node tests/check.mjs && node tests/check-week12.mjs && node tests/notation.mjs",
+    "reference": "Rscript tests/reference.R && Rscript tests/reference-week12.R"
   },
   "devDependencies": {
     "wrangler": "4.152.0"

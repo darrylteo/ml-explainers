@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaplan–Meier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+.top{display:flex;align-items:center;gap:20px;padding:14px 20px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:22px;letter-spacing:-.02em}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.steps{display:flex;gap:6px;list-style:none;margin:0 0 0 auto;padding:0;flex-wrap:wrap;counter-reset:s}
+.steps li{font:600 12px var(--sans);padding:6px 11px;border-radius:99px;border:1px solid var(--line);color:var(--muted);display:flex;align-items:center;gap:6px}
+.steps li::before{content:counter(s);counter-increment:s;font:700 10px var(--mono);width:17px;height:17px;border-radius:50%;display:grid;place-items:center}
+.steps li.reach{cursor:pointer}
+.steps li.active{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.steps li.active::before{background:var(--accent);color:var(--on-accent)}
+.steps li.done{color:var(--ink)}
+.steps li.done::before{content:"✓";background:var(--pass)}
+.layout{display:grid;grid-template-columns:minmax(330px,440px) minmax(0,1fr);grid-template-areas:"ctrl stage" "tbl stage" "code stage";grid-template-rows:auto auto 1fr;gap:14px;padding:0 20px 20px;align-items:start}
+.card{border-radius:16px;min-width:0}
+#ctrl{grid-area:ctrl;padding:16px}
+#tbl{grid-area:tbl;padding:14px 16px}
+#tbl:empty{display:none}
+#code{grid-area:code}
+.stage{grid-area:stage;position:sticky;top:14px;display:flex;flex-direction:column;height:calc(100vh - 96px);min-height:600px;overflow:hidden}
+@media (max-width:900px){
+  .top{padding:12px 16px}
+  .steps{margin-left:0}
+  .layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "ctrl" "tbl" "code";padding:0 16px 16px}
+  .stage{position:relative;top:0;height:76vh;min-height:520px}
+}
+.kicker{font:700 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+#ctrl h3{margin:0 0 6px;font-size:20px;letter-spacing:-.01em}
+#ctrl p{margin:0 0 12px;color:var(--muted);font-size:15px;line-height:1.5}
+#ctrl p b{color:var(--ink)}
+.btn{font:600 14px var(--sans);border:1px solid var(--line-strong);padding:9px 14px;border-radius:10px;cursor:pointer}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn.ghost{background:transparent}
+.btn.sm{font-size:12.5px;padding:6px 10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+a.btn{text-decoration:none;display:inline-block}
+.back{font:600 12px var(--sans);text-decoration:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.found{color:var(--pass);font:600 15px var(--sans);margin:0 0 10px}
+.note{font-size:14.5px;color:var(--muted);line-height:1.5;margin:0 0 10px}
+.fml{margin:0 0 12px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:rgba(6,8,22,.5);overflow-x:auto;font-size:15px}
+.fml .katex-display{margin:2px 0}
+.callout{border:1px solid rgba(255,196,107,.35);background:rgba(255,196,107,.07);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14.5px;line-height:1.5;color:#ffe2b0}
+.callout b{color:#fff}
+.callout.bad{border-color:rgba(255,93,143,.45);background:rgba(255,93,143,.08);color:#ffc2d4}
+.ask{border:1px solid rgba(110,231,255,.35);background:rgba(110,231,255,.06);border-radius:12px;padding:12px;margin:0 0 12px}
+.ask .q{font-size:15.5px;line-height:1.5;margin:0 0 10px;color:var(--ink)}
+.ask .q b{color:var(--accent)}
+.ask .row{margin-top:0}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.toggle{display:inline-flex;flex-wrap:wrap;background:rgba(255,255,255,.04);border:1px solid var(--line-strong);border-radius:11px;padding:3px;gap:3px;margin:0 0 12px}
+.toggle button{font:600 13px var(--sans);border:0;background:none;color:var(--muted);padding:7px 11px;border-radius:8px;cursor:pointer}
+.toggle button.on{background:var(--accent-soft);color:var(--accent);box-shadow:0 0 14px rgba(110,231,255,.18)}
+.lbl{font:700 12.5px var(--mono);letter-spacing:.02em;color:var(--muted);margin:4px 0 8px}
+.prod{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:0 0 12px;font:700 13.5px var(--mono)}
+.prod span{padding:3px 7px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.prod span.now{color:var(--accent);border-color:rgba(110,231,255,.5);box-shadow:0 0 12px rgba(110,231,255,.2)}
+.prod span.one{color:var(--muted)}
+.prod i{font-style:normal;color:var(--muted)}
+.prod b{color:var(--pass)}
+.bars{display:grid;gap:8px;margin:0 0 12px}
+.bar{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px;color:var(--ink)}
+.bar .tr{grid-column:1/-1;height:10px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:99px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.bar b{font:700 14px var(--mono)}
+.bar small{grid-column:1/-1;color:var(--muted);font-size:13px;line-height:1.4}
+table.t{width:100%;border-collapse:collapse;font:500 13.5px var(--mono)}
+table.t th{font:700 12.5px var(--mono);color:var(--muted);text-align:right;padding:5px 6px;border-bottom:1px solid}
+table.t td{text-align:right;padding:6px 6px;border-bottom:1px solid}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t tr.hl td{background:rgba(110,231,255,.1)}
+.tnote{font:500 14px var(--sans);color:var(--muted);margin:8px 0 0;line-height:1.45}
+.stage-h{padding:14px 18px 10px;border-bottom:1px solid var(--line)}
+.stage-h h2{margin:0;font-size:17px;letter-spacing:-.01em}
+.stage-h p{margin:3px 0 0;font-size:13.5px;color:var(--muted)}
+.stage-b{position:relative;flex:1;min-height:0}
+#intro,#cv{position:absolute;inset:0;width:100%;height:100%;transition:opacity .5s}
+.hide{opacity:0;pointer-events:none}
+#intro{display:flex;flex-direction:column;justify-content:center;padding:24px;gap:16px;overflow:auto}
+.intro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.icard{border:1px solid var(--line);border-radius:14px;padding:16px}
+.icard .num{font:700 13px var(--mono);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);margin-bottom:10px}
+.icard h3{margin:0 0 6px;font-size:16.5px}
+.icard p{margin:0;font-size:14.5px;line-height:1.5;color:var(--muted)}
+.icard p b{color:var(--ink)}
+#cv{touch-action:pan-y}
+#cv.drag{cursor:ew-resize}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<link rel="stylesheet" href="../shared/cosmos.css">
+</head>
+<body>
+<div class="cosmos-stars" aria-hidden="true"><i class="s1"></i><i class="s2"></i></div>
+<header class="top">
+  <div class="brand">
+    <a class="back" href="../">← ML Explainers</a>
+    <h1>Kaplan–Meier</h1>
+    <p>A survival curve when some stories are unfinished.</p>
+  </div>
+  <ol class="steps" id="steps">
+    <li>Idea</li><li>Follow</li><li>By hand</li><li>Whole study</li>
+  </ol>
+  <button class="btn ghost" id="musicBtn" aria-pressed="true">♫ Music on</button>
+  <button class="btn ghost" id="soundBtn" aria-pressed="true">Sound on</button>
+  <button class="btn ghost" id="resetBtn">Restart</button>
+</header>
+
+<main class="layout">
+  <section class="card" id="ctrl"></section>
+  <section class="card" id="tbl"></section>
+  <section class="card code" id="code"></section>
+  <section class="card stage">
+    <div class="stage-h"><h2 id="stTitle"></h2><p id="stSub"></p></div>
+    <div class="stage-b" id="stageB">
+      <div id="intro">
+        <div class="intro-grid">
+          <div class="icard"><div class="num">1</div><h3>Waiting for a heart</h3><p>103 patients joined the Stanford heart transplant programme. Each is followed until they <b>die</b> or follow-up <b>ends</b>.</p></div>
+          <div class="icard"><div class="num">2</div><h3>Unfinished stories</h3><p>If follow-up ends while the patient is alive, we only know they lived <b>at least</b> that long. That time is <b>censored</b>.</p></div>
+          <div class="icard"><div class="num">3</div><h3>Multiply, death by death</h3><p>On each day someone dies, ask: of those still followed, what share survived? <b>Multiply</b> the shares.</p></div>
+        </div>
+        <div class="mathgrid">
+          <div class="mcard wide"><div class="mlab">The Kaplan–Meier estimate</div><div data-tex="\tip{S}{\hat{S}(t)} = \prod_{\tip{ti}{t_i} \le \tip{t}{t}} \left( 1 - \frac{\tip{d}{d_i}}{\tip{n}{n_i}} \right)" data-plain="Ŝ(t) = Π over tᵢ ≤ t of (1 − dᵢ / nᵢ)"></div></div>
+        </div>
+        <p class="mhint"><b>Hover or tap any symbol</b> to see what it means.</p>
+      </div>
+      <canvas id="cv" class="hide"></canvas>
+    </div>
+  </section>
+</main>
+
+<script>window.MATH_TIPS = {
+ S: { name: 'Survival curve Ŝ(t)', def: 'The estimated share of patients still alive t days after joining the programme. The hat means it is estimated from data.' },
+ t: { name: 'Day t', def: 'Days since the patient joined the programme.' },
+ ti: { name: 'Death day tᵢ', def: 'A day on which at least one patient died. The product runs over every such day up to t.' },
+ d: { name: 'Deaths dᵢ', def: 'How many patients died on day tᵢ.' },
+ n: { name: 'At risk nᵢ', def: 'How many patients were still followed just before day tᵢ: alive, and not yet censored. A censored patient counts until the day they leave.' },
+ se: { name: 'Standard error of log Ŝ', def: 'Greenwood’s formula: the square root of the sum of dᵢ / (nᵢ (nᵢ − dᵢ)) over death days up to t. R’s survfit builds the band on the log scale.' },
+ z: { name: '1.96', def: 'The 97.5% point of the standard normal, for a 95% interval.' },
+};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="../shared/math.js"></script>
+<script src="../shared/sound.js"></script>
+<script src="../shared/fx.js"></script>
+<script src="../shared/code.js"></script>
+<script src="../shared/stats.js"></script>
+<script src="../shared/heart.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const TAU = Math.PI * 2;
+const pct = v => (v * 100).toFixed(1) + '%';
+
+/* ---------------- data: R's survfit, recomputed (tests/check-week12.mjs checks every number) ---------------- */
+const ROWS = window.HEART.rows, St = window.Stats;
+const K = St.km(ROWS);
+const PTS = St.patients(ROWS, 6).sort((a, b) => a.end - b.end || a.id - b.id);   // one lane per patient, shortest at the top
+const NP = PTS.length, TMAX = Math.max(...PTS.map(p => p.end));
+const C_PRE = '#6ee7ff', C_POST = '#a78bfa', C_DIE = '#ff5d8f', C_CEN = '#ffc46b', C_CURVE = '#4dffb4';
+const Sat = t => St.kmAt(K, t);                                                  // summary(km, times = t): s, lo, hi, n (at risk)
+// one year: Kaplan–Meier against two wrong answers (dropping the censored; counting them as alive)
+const DEAD365 = PTS.filter(p => p.died && p.end <= 365).length, ALIVE365 = PTS.filter(p => !(p.died && p.end <= 365) && p.end >= 365).length;
+const NAIVE = { drop: ALIVE365 / (ALIVE365 + DEAD365), alive: 1 - DEAD365 / NP, km: Sat(365).s, lost: NP - DEAD365 - ALIVE365 };
+
+// the by-hand days: every day up to 12 when someone dies or leaves alive
+const CENS = new Set(PTS.filter(p => !p.died).map(p => p.end));
+const CENS_N = PTS.filter(p => !p.died).length;
+const SWITCH_ONLY = K.time.filter((t, i) => !K.n_event[i] && !CENS.has(t)).length;
+const HAND = K.time.map((t, i) => ({ t, i })).filter(o => o.t <= 12 && (K.n_event[o.i] > 0 || CENS.has(o.t)));
+const QUIZ = {
+  1: { q: '103 patients are followed on day 1, and 1 dies. What share survive day 1?', opts: ['102/103', '1/103', '103/102'], ok: 0,
+       why: 'Survivors over those at risk: (103 − 1) / 103.' },
+  11: { q: 'Patient 102 leaves the programme alive. Does the curve drop?', opts: ['No: nobody died', 'Yes: one patient fewer'], ok: 0,
+       why: 'The curve only drops on a death. A censored patient just stops being counted from the next day.' },
+  12: { q: 'One patient dies. How many were at risk?', opts: ['90, as on day 11', '89: patient 102 has left', '88'], ok: 1,
+       why: 'Patient 102 was at risk up to day 11, so day 12 starts with 90 − 1 = 89.' },
+};
+
+const ORDER = ['data', 'follow', 'hand', 'whole'];
+const S = {
+  stage: 'data', reached: 0, cursor: 0, tMax: TMAX, split: 0, play: null, followed: false,
+  hk: -1, quiz: null, wrong: null, flash: null, view: 'all', yMin: 0,
+};
+
+Code.mount('#code', {
+  R: [
+    ['read', 'heart <- read.csv("heart.csv")                  # 172 rows for 103 patients'],
+    ['read', 'subset(heart, id == 102)                        # left the programme on day 11, alive'],
+    ['km', 'km <- survival::survfit(survival::Surv(start, stop, event) ~ 1, data = heart)'],
+    ['sum', 'summary(km, censored = TRUE)                    # n.risk, n.event, survival at each time'],
+    ['plot', 'plot(km)                                        # the curve and its 95% band'],
+    ['med', 'km                                              # median survival 100 days (72, 263)'],
+    ['year', 'summary(km, times = 365)                        # S(365) = 0.321'],
+  ],
+});
+
+/* ---------------- canvas ---------------- */
+const cv = $('#cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, G = null;
+function resize() {
+  const r = cv.getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = Math.max(10, r.width); H = Math.max(10, r.height);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+}
+function geom() {
+  const narrow = W < 520, L = narrow ? 46 : 62, R = narrow ? 14 : 26, T = narrow ? 86 : 74, B = 42;
+  const pw = W - L - R, total = H - T - B, gap = 34 * S.split;
+  const laneH = total * (1 - .5 * S.split) - gap, curveT = T + laneH + gap, curveH = total - laneH - gap;
+  return { L, R, T, pw, laneH, curveT, curveH, bottom: T + total, narrow,
+    X: t => L + clamp(t / S.tMax, 0, 1.02) * pw, Tof: x => clamp((x - L) / pw, 0, 1) * S.tMax,
+    lane: i => T + (i + .5) * laneH / NP, Yc: s => curveT + (1 - s) / (1 - S.yMin) * curveH };
+}
+function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function label(text, x, y, colr, align = 'left', size = 12.5) {
+  ctx.font = `700 ${size}px JetBrains Mono, monospace`; const w = ctx.measureText(text).width + 12;
+  const x0 = clamp(align === 'left' ? x : align === 'right' ? x - w : x - w / 2, 4, W - w - 4);
+  ctx.fillStyle = 'rgba(6,8,22,.88)'; roundRect(x0, y - size * .9, w, size * 1.8, 6); ctx.fill();
+  ctx.fillStyle = colr; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(text, x0 + 6, y + 1);
+  if (y < 36) row1 = Math.max(row1, x0 + w);          // the top row, which the legend must not cover
+  return x0 + w;
+}
+function timeAxis(g) {
+  const step = S.tMax <= 15 ? 1 : S.tMax <= 120 ? 10 : S.tMax <= 400 ? 50 : 250;
+  ctx.font = '500 11.5px JetBrains Mono, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (let t = 0; t <= S.tMax + 1e-9; t += step) {
+    const x = g.X(t); if (g.narrow && step === 1 && t % 2) continue;
+    ctx.strokeStyle = 'rgba(140,160,255,.09)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, g.T); ctx.lineTo(x, g.bottom); ctx.stroke();
+    ctx.fillStyle = '#8e97bd'; ctx.fillText(String(t), x, g.bottom + 6);
+  }
+  ctx.fillStyle = '#aab3dc'; ctx.font = '600 12.5px Space Grotesk, sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText('days since joining →', g.L + g.pw, g.bottom + 22);
+}
+function lanes(g, now) {
+  const c = S.cursor, h = Math.max(1.4, g.laneH / NP * .62);
+  const fl = S.flash && now - S.flash.t0 < 900 ? S.flash : null;
+  ctx.lineCap = 'round';
+  PTS.forEach((p, i) => {
+    const y = g.lane(i), x0 = g.X(0), x1 = g.X(Math.min(p.end, c)), xe = g.X(p.end), live = p.end >= c;
+    // the part not yet reached by the cursor, faint
+    ctx.globalAlpha = .16; ctx.strokeStyle = '#8e97bd'; ctx.lineWidth = h;
+    ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(Math.min(xe, g.L + g.pw + 6), y); ctx.stroke();
+    // the part already lived: blue before a transplant, violet after
+    const a = live ? .95 : .4;
+    const xt = p.tx !== null ? g.X(Math.min(p.tx, c, p.end)) : x1;
+    ctx.globalAlpha = a; ctx.strokeStyle = C_PRE; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(xt, y); ctx.stroke();
+    if (p.tx !== null && p.tx < c) { ctx.strokeStyle = C_POST; ctx.beginPath(); ctx.moveTo(xt, y); ctx.lineTo(x1, y); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    if (p.end <= c && xe <= g.L + g.pw + 2) {           // how the story ended
+      const r = Math.max(2.2, Math.min(4.5, g.laneH / NP * .9));
+      if (p.died) { ctx.strokeStyle = C_DIE; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(xe - r, y - r); ctx.lineTo(xe + r, y + r); ctx.moveTo(xe + r, y - r); ctx.lineTo(xe - r, y + r); ctx.stroke(); }
+      else { ctx.strokeStyle = C_CEN; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(xe, y, r, 0, TAU); ctx.stroke(); }
+      if (fl && p.end === fl.t) FX.glow(ctx, xe, y, 26 * (1 - (now - fl.t0) / 900) + 8, p.died ? C_DIE : C_CEN, .8);
+      ctx.lineWidth = h;
+    }
+  });
+  // the cursor: who is still followed
+  if (c > 0) {
+    const x = g.X(c);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = '#ffffff';
+    [[6, .1], [1.5, .9]].forEach(([lw, al]) => { ctx.globalAlpha = al; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x, g.T - 4); ctx.lineTo(x, g.T + g.laneH + 4); ctx.stroke(); });
+    ctx.restore();
+  }
+}
+function curve(g, now, upto) {
+  // axes
+  ctx.font = '500 11.5px JetBrains Mono, monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  const ticks = S.yMin > .4 ? [.8, .85, .9, .95, 1] : [0, .25, .5, .75, 1];
+  ticks.forEach(s => {
+    const y = g.Yc(s); ctx.strokeStyle = s === .5 ? 'rgba(255,196,107,.22)' : 'rgba(140,160,255,.1)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(g.L, y); ctx.lineTo(g.L + g.pw, y); ctx.stroke(); ctx.fillStyle = '#8e97bd'; ctx.fillText(String(s), g.L - 8, y);
+  });
+  ctx.fillStyle = '#aab3dc'; ctx.font = '600 12px Space Grotesk, sans-serif';
+  if (g.narrow) { ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText('share alive Ŝ(t)', g.L + 4, g.curveT - 6); }
+  else { ctx.save(); ctx.translate(13, g.curveT + g.curveH / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('share alive Ŝ(t)', 0, 0); ctx.restore(); }
+  ctx.save(); ctx.beginPath(); ctx.rect(g.L - 2, g.curveT - 6, g.pw + 8, g.curveH + 10); ctx.clip();
+  // the 95% band, then the curve, both as steps
+  const stepPath = arr => { ctx.moveTo(g.X(0), g.Yc(1)); let prev = 1; for (let i = 0; i < K.time.length && K.time[i] <= upto; i++) { ctx.lineTo(g.X(K.time[i]), g.Yc(prev)); prev = arr[i]; ctx.lineTo(g.X(K.time[i]), g.Yc(prev)); } ctx.lineTo(g.X(upto), g.Yc(prev)); };
+  if (S.stage === 'whole') {
+    ctx.beginPath(); stepPath(K.upper);
+    const lo = []; let prev = 1; lo.push([0, 1]); for (let i = 0; i < K.time.length && K.time[i] <= upto; i++) { lo.push([K.time[i], prev]); prev = K.lower[i]; lo.push([K.time[i], prev]); } lo.push([upto, prev]);
+    for (let k = lo.length - 1; k >= 0; k--) ctx.lineTo(g.X(lo[k][0]), g.Yc(lo[k][1]));
+    ctx.closePath(); ctx.fillStyle = 'rgba(77,255,180,.12)'; ctx.fill();
+  }
+  ctx.beginPath(); stepPath(K.surv);
+  ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = C_CURVE; ctx.lineJoin = 'miter';
+  [[7, .12], [2.2, 1]].forEach(([lw, al]) => { ctx.globalAlpha = al; ctx.lineWidth = lw; ctx.stroke(); });
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  if (upto > 0) {                     // a thin dashed cursor through the curve
+    const x = g.X(upto); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.setLineDash([3, 5]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, g.curveT); ctx.lineTo(x, g.curveT + g.curveH); ctx.stroke(); ctx.setLineDash([]);
+  }
+  // censoring ticks (patients who left alive), as plot(km, mark.time = TRUE) draws them
+  ctx.strokeStyle = C_CEN; ctx.lineWidth = 1.5;
+  PTS.forEach(p => { if (!p.died && p.end <= upto) { const x = g.X(p.end), y = g.Yc(Sat(p.end).s); ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x, y + 5); ctx.stroke(); } });
+  ctx.restore();
+}
+let row1 = 0;
+function legend(g) {
+  let y = g.narrow ? 54 : 22; const items = g.narrow ? [[C_PRE, '— waiting'], [C_POST, '— transplant'], [C_DIE, '✕ died'], [C_CEN, '○ censored']]
+    : [[C_PRE, '— waiting'], [C_POST, '— after transplant'], [C_DIE, '✕ died'], [C_CEN, '○ left alive (censored)']];
+  ctx.font = '700 12px JetBrains Mono, monospace'; let w = 0; items.forEach(([, t]) => { w += ctx.measureText(t).width + 16; });
+  let x = g.narrow ? 12 : W - 14 - w;
+  if (!g.narrow && x - 6 < row1 + 8) { y = 54; x = 12; }   // no room beside the top label: second row
+  ctx.fillStyle = 'rgba(6,8,22,.8)'; roundRect(x - 6, y - 11, w + 4, 22, 6); ctx.fill();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  items.forEach(([c, t]) => { ctx.fillStyle = c; ctx.fillText(t, x, y + 1); x += ctx.measureText(t).width + 16; });
+}
+
+let lastT = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  // easing by elapsed time, not by frame, so a slow or throttled machine still lands on time
+  const dt = Math.min(1000, lastT ? now - lastT : 16.7); lastT = now;
+  const k07 = 1 - Math.pow(.93, dt / 16.7), k08 = 1 - Math.pow(.92, dt / 16.7);
+  if (!W || cv.classList.contains('hide')) return;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+  // animate: the time-lapse, the zoom and the split between lanes and curve
+  if (S.play) {
+    const u = clamp((now - S.play.t0) / S.play.dur, 0, 1);
+    S.cursor = lerp(S.play.from, S.play.to, S.play.ease ? ease(u) : u);
+    if (u >= 1) { const done = S.play.done; S.play = null; if (done) done(); }
+    if (S.stage === 'whole') renderSoon();          // keep the summary table in step with the time-lapse
+  }
+  const wantMax = S.stage === 'hand' ? 13 : S.stage === 'whole' && S.view === 'year' ? 400 : TMAX;
+  S.tMax = Math.exp(lerp(Math.log(S.tMax), Math.log(wantMax), k07));
+  S.split = lerp(S.split, S.stage === 'follow' ? 0 : 1, k08);
+  S.yMin = lerp(S.yMin, S.stage === 'hand' ? .8 : 0, k08); if (Math.abs(S.yMin - (S.stage === 'hand' ? .8 : 0)) < 1e-3) S.yMin = S.stage === 'hand' ? .8 : 0;
+  const g = G = geom();
+  timeAxis(g); lanes(g, now);
+  if (S.split > .05) { ctx.globalAlpha = clamp((S.split - .05) * 2, 0, 1); curve(g, now, S.quiz ? S.cursor - 1e-6 : S.cursor); ctx.globalAlpha = 1; }
+  row1 = 0; drawLabels(g);
+  legend(g);
+}
+function drawLabels(g) {
+  const c = S.cursor, y1 = g.narrow ? 22 : 22;
+  const ended = PTS.filter(p => c > 0 && p.end <= c), died = ended.filter(p => p.died).length, left = ended.length - died;
+  if (S.stage === 'follow') {
+    const x = label(`day ${Math.round(c)}`, 14, y1, '#fff');
+    const x2 = label(`${NP - ended.length} followed`, x + 6, y1, C_PRE);
+    const x3 = label(`${died} died`, x2 + 6, y1, C_DIE);
+    if (!g.narrow) label(`${left} left alive`, x3 + 6, y1, C_CEN);
+    return;
+  }
+  if (S.stage === 'hand') {
+    if (S.hk < 0) { label('day 0: all 103 followed, Ŝ = 1', 14, y1, '#fff'); return; }
+    const o = HAND[S.hk], n = K.n_risk[o.i], d = K.n_event[o.i];
+    if (S.quiz) { label(`day ${o.t}: your turn, in the panel`, 14, y1, '#fff'); return; }
+    if (!S.play) FX.ball(ctx, null, { x: g.X(o.t), y: g.Yc(K.surv[o.i]), r: 5 }, C_CURVE, { glow: true });
+    label(g.narrow ? `day ${o.t} · n ${n} · d ${d} · Ŝ ${K.surv[o.i].toFixed(3)}` : `day ${o.t}: ${n} at risk · ${d} died · Ŝ = ${K.surv[o.i].toFixed(3)}`, 14, y1, d ? '#fff' : C_CEN);
+    return;
+  }
+  if (S.stage === 'whole') {
+    const day = Math.round(c), r = Sat(day), x = g.X(day);
+    label(g.narrow ? `day ${day} · Ŝ = ${r.s.toFixed(3)} · ${r.n} at risk` : `day ${day}: Ŝ = ${r.s.toFixed(3)}  (95%: ${r.lo.toFixed(3)} – ${r.hi.toFixed(3)}) · ${r.n} at risk`, 14, y1, '#fff');
+    if (day > 0) { FX.ball(ctx, null, { x, y: g.Yc(r.s), r: 5 }, C_CURVE, { glow: true }); }
+    // the median: where the curve first reaches 0.5, with its interval
+    if (c >= K.median) {
+      const xm = g.X(K.median), y = g.Yc(.5);
+      ctx.strokeStyle = 'rgba(255,196,107,.8)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(xm, y); ctx.lineTo(xm, g.Yc(0)); ctx.stroke(); ctx.setLineDash([]);
+      if (c >= K.median_upper) { ctx.strokeStyle = 'rgba(255,196,107,.55)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(g.X(K.median_lower), y); ctx.lineTo(g.X(K.median_upper), y); ctx.stroke(); }
+      label(`median ${K.median} days (${K.median_lower}–${K.median_upper})`, xm + 8, y - 16, '#ffe2b0');
+    }
+  }
+}
+
+/* ---------------- pointer: drag the cursor in the whole-study step ---------------- */
+let dragging = false;
+function setFromPointer(e) { const r = cv.getBoundingClientRect(); S.play = null; S.cursor = Math.round(G.Tof(e.clientX - r.left)); renderSoon(); }
+cv.addEventListener('pointerdown', e => { if (S.stage !== 'whole' || !G) return; dragging = true; cv.classList.add('drag'); cv.setPointerCapture(e.pointerId); setFromPointer(e); });
+cv.addEventListener('pointermove', e => { if (dragging) setFromPointer(e); });
+const end = () => { dragging = false; cv.classList.remove('drag'); };
+cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+let rT = 0; function renderSoon() { if (!rT) rT = setTimeout(() => { rT = 0; renderTbl(); }, 120); }
+
+/* ---------------- the by-hand walk ---------------- */
+function goDay(k) {
+  S.hk = k; const o = HAND[k], from = S.cursor;
+  S.play = { t0: performance.now(), from, to: o.t, dur: 650, ease: true, done: () => {
+    S.flash = { t: o.t, t0: performance.now() };
+    K.n_event[o.i] ? Sound.tick(k) : Sound.pop(k, 0);
+    renderCtrl();
+  } };
+  S.quiz = QUIZ[o.t] ? o.t : null; S.wrong = null;
+  if (k === HAND.length - 1 && !S.quiz) S.reached = Math.max(S.reached, 3);
+  renderAll();
+}
+function answerQuiz(i) {
+  const q = QUIZ[S.quiz];
+  if (i !== q.ok) {
+    S.wrong = i; Sound.stop(); renderCtrl();
+    const a = $('#ctrl .ask'); if (a) { a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake'); }
+    return;
+  }
+  S.quiz = null; S.wrong = null; Sound.verdict(true);
+  if (S.hk === HAND.length - 1) S.reached = Math.max(S.reached, 3);
+  renderAll();
+}
+
+/* ---------------- panels ---------------- */
+const TITLES = {
+  data:   ['Survival when some stories are unfinished', 'Three ideas. Start in the panel on the left.'],
+  follow: ['103 patients, followed in time', 'Each line is one patient, from the day they joined. Shortest stories at the top.'],
+  hand:   ['Build the curve, one day at a time', 'Top: who is still followed. Bottom: the survival curve, on the same days.'],
+  whole:  ['The whole study', 'Drag across the stage to read the curve on any day.'],
+};
+function setStage(st) {
+  S.stage = st; S.reached = Math.max(S.reached, ORDER.indexOf(st));
+  Sound.mood(st === 'data' ? 'intro' : st === 'whole' ? 'forest' : 'build');
+  const k = ORDER.indexOf(st);
+  document.querySelectorAll('#steps li').forEach((li, i) => { li.classList.toggle('active', i === k); li.classList.toggle('done', i !== k && i <= S.reached); li.classList.toggle('reach', i <= S.reached && i !== k); });
+  $('#stTitle').textContent = TITLES[st][0]; $('#stSub').textContent = TITLES[st][1];
+  $('#intro').classList.toggle('hide', st !== 'data'); $('#cv').classList.toggle('hide', st === 'data');
+  S.play = null;
+  if (st === 'follow') S.cursor = S.followed ? TMAX : 0;
+  if (st === 'hand') S.cursor = S.hk >= 0 ? HAND[S.hk].t : 0;
+  if (st === 'whole') {
+    if (S.wholeSeen) S.cursor = S.view === 'year' ? Math.min(S.wholeDay || 365, 400) : (S.wholeDay || TMAX);
+    else { S.wholeSeen = true; S.cursor = 0; S.play = { t0: performance.now() + 500, from: 0, to: TMAX, dur: 6500, done: () => renderAll() }; Sound.riser && Sound.riser(2); }
+  }
+  Code.focus({ data: ['read'], follow: ['read'], hand: ['km', 'sum'], whole: ['plot', 'med', 'year'] }[st]);
+  renderAll(); requestAnimationFrame(resize);
+}
+document.querySelectorAll('#steps li').forEach((li, i) => li.addEventListener('click', () => { if (i <= S.reached && ORDER[i] !== S.stage) { Sound.ui(); setStage(ORDER[i]); } }));
+function renderAll() { renderCtrl(); renderTbl(); }
+
+function renderTbl() {
+  const st = S.stage;
+  if (st === 'hand') {
+    const shown = HAND.slice(0, S.hk + 1);
+    $('#tbl').innerHTML = `<div class="lbl">summary(km), the days you have walked</div><table class="t"><tr><th>Day</th><th>At risk n</th><th>Died d</th><th>(n − d) / n</th><th>Ŝ(t)</th></tr>${
+      shown.length ? shown.map((o, k) => (k === S.hk && S.quiz) ? `<tr class="hl"><td>${o.t}</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>`
+        : `<tr class="${k === S.hk ? 'hl' : ''}"><td>${o.t}</td><td>${K.n_risk[o.i]}</td><td>${K.n_event[o.i]}</td><td>${K.factor[o.i].join('/')}</td><td>${K.surv[o.i].toFixed(4)}</td></tr>`).join('')
+      : '<tr><td colspan="5" style="text-align:left;color:var(--muted)">Press “Next day” to start.</td></tr>'}</table>`;
+  } else if (st === 'whole') {
+    const day = Math.round(S.cursor), r = Sat(day), k = r.k; S.wholeDay = day;
+    $('#tbl').innerHTML = `<div class="lbl">summary(km, times = ${day})</div><table class="t">
+      <tr><th>Time</th><th>At risk</th><th>Survival</th><th>Lower 95%</th><th>Upper 95%</th></tr>
+      <tr class="hl"><td>${day}</td><td>${r.n}</td><td>${r.s.toFixed(3)}</td><td>${r.lo.toFixed(3)}</td><td>${r.hi.toFixed(3)}</td></tr></table>
+      <p class="tnote">${k >= 0 ? `Last time point on or before day ${day}: day ${K.time[k]}. ` : ''}${K.n_event.reduce((a, b) => a + b, 0)} deaths among ${NP} patients.</p>`;
+  } else $('#tbl').innerHTML = '';
+}
+
+const kick = t => `<div class="kicker">${t}</div>`;
+function bars(showKm) {
+  const row = (name, v, col, why) => `<div class="bar"><span>${name}</span><b style="color:${col}">${pct(v)}</b><div class="tr"><i style="width:${(v * 100).toFixed(1)}%;background:${col}"></i></div><small>${why}</small></div>`;
+  return `<div class="bars">
+    ${row('Drop the censored', NAIVE.drop, '#ff9ecb', `Only the ${ALIVE365 + DEAD365} whose fate at day 365 is known: ${ALIVE365} alive of ${ALIVE365 + DEAD365}. Too low: the ${NAIVE.lost} who left alive early are thrown away.`)}
+    ${row('Count them as alive', NAIVE.alive, '#ffc46b', `Everyone not seen to die: (${NP} − ${DEAD365}) / ${NP}. Too high: some of the ${NAIVE.lost} would have died before day 365.`)}
+    ${showKm ? row('Kaplan–Meier', NAIVE.km, C_CURVE, 'Uses every patient for as long as they were followed. Build it in the next step.') : ''}
+  </div>`;
+}
+function renderCtrl() {
+  const st = S.stage; let h = '';
+  if (st === 'data') h = kick('Step 1 · The idea') + `<h3>How long do patients survive?</h3>
+      <p>The Stanford heart transplant programme followed <b>103</b> patients from the day they joined. <b>75</b> died during the study. The other <b>28</b> were still alive when their follow-up ended.</p>
+      <p>Those 28 times are <b>censored</b>: the story is unfinished. We can’t throw them away, and we can’t pretend they died. Kaplan–Meier uses them correctly.</p>
+      <div class="row"><button class="btn primary" data-act="go" data-v="follow">Follow the patients →</button></div>`;
+  else if (st === 'follow') {
+    h = kick('Step 2 · Follow') + `<h3>Watch the study unfold</h3>
+      <p>Each line is a patient, starting on the day they joined. It turns <b style="color:${C_POST}">violet</b> if they get a heart. It ends in a <b style="color:${C_DIE}">✕</b> if they die, or a <b style="color:${C_CEN}">○</b> if follow-up ends while they are alive.</p>
+      ${S.followed ? `<p>What share were alive <b>one year</b> after joining? Two quick answers, both wrong:</p>${bars(true)}
+      <div class="callout">The truth lies between the two wrong answers. Kaplan–Meier gets there by counting each patient only while they are being followed.</div>
+      <div class="row"><button class="btn primary" data-act="go" data-v="hand">Build it by hand →</button><button class="btn ghost sm" data-act="replay">Play again</button></div>`
+      : `<div class="row"><button class="btn primary" data-act="play" ${S.play ? 'disabled' : ''}>${S.play ? 'Playing…' : 'Play the 5 years'}</button></div>`}`;
+  } else if (st === 'hand') {
+    h = kick('Step 3 · By hand') + `<h3>Multiply, day by day</h3>
+      <p>We zoom in on the first 12 days. On each day someone dies, the share who survive it is <b>(n − d) / n</b>: n still followed, d deaths. The curve is the running product:</p>
+      <div class="fml" data-tex="\\tip{S}{\\hat{S}(t)} = \\prod_{\\tip{ti}{t_i} \\le \\tip{t}{t}} \\left( 1 - \\frac{\\tip{d}{d_i}}{\\tip{n}{n_i}} \\right)" data-plain="Ŝ(t) = Π (1 − dᵢ / nᵢ)"></div>`;
+    if (S.hk >= 0) {
+      const facs = HAND.slice(0, S.hk + 1).filter(o => !(S.quiz && o.t === HAND[S.hk].t)).map((o, k, arr) => {
+        const f = K.factor[o.i], one = f[0] === f[1];
+        return `<span class="${k === arr.length - 1 && !S.quiz ? 'now' : ''}${one ? ' one' : ''}">${f.join('/')}</span>`;
+      });
+      const shown = S.quiz ? (S.hk ? K.surv[HAND[S.hk - 1].i] : 1) : K.surv[HAND[S.hk].i];
+      h += `<div class="lbl">Ŝ so far</div><div class="prod">${facs.length ? facs.join('<i>×</i>') : '<i>1</i>'}<i>=</i><b>${shown.toFixed(4)}</b></div>`;
+    }
+    if (S.quiz) {
+      const q = QUIZ[S.quiz];
+      h += `<div class="ask"><p class="q">Day <b>${S.quiz}</b>: ${q.q}</p>${S.wrong !== null ? `<div class="callout bad">Not quite. ${q.why}</div>` : ''}
+        <div class="row">${q.opts.map((o, i) => `<button class="btn ${i === 0 ? '' : ''}" data-act="quiz" data-v="${i}">${o}</button>`).join('')}</div></div>`;
+    } else if (S.hk >= 0) {
+      const o = HAND[S.hk], n = K.n_risk[o.i], d = K.n_event[o.i];
+      h += d ? `<p>Day <b>${o.t}</b>: <b>${n}</b> patients still followed, <b>${d}</b> died. Share surviving the day: (${n} − ${d}) / ${n} = <b>${K.factor[o.i].join('/')}</b>.</p>`
+             : `<p>Day <b>${o.t}</b>: patient 102 left alive (<b style="color:${C_CEN}">○</b>). Nobody died, so the factor is ${K.factor[o.i].join('/')} = 1 and the curve stays flat. But from day 12 there is one patient fewer at risk.</p>`;
+      if (o.t === 12) h += `<div class="callout">That is the lab’s 88/89. Patient 102 helped every factor up to day 11, then stopped counting. A censored patient is <b>never</b> counted as a death.</div>`;
+    }
+    const last = S.hk === HAND.length - 1;
+    h += `<div class="row">${!last ? `<button class="btn primary" data-act="next" ${S.quiz || S.play ? 'disabled' : ''}>${S.hk < 0 ? 'Day 1 →' : 'Next day →'}</button>` : ''}
+      ${last && !S.quiz ? `<button class="btn primary" data-act="go" data-v="whole">Run the whole study →</button>` : ''}
+      ${S.hk >= 0 ? `<button class="btn ghost sm" data-act="restartHand">Start over</button>` : ''}</div>`;
+  } else if (st === 'whole') {
+    h = kick('Step 4 · Whole study') + `<h3>Five years, the same recipe</h3>
+      <p>survfit repeats the product over every day someone died. <b>Drag</b> across the stage to read any day, as <b>summary(km, times = t)</b> does.</p>
+      <div class="toggle"><button class="${S.view === 'all' ? 'on' : ''}" data-act="view" data-v="all">All 1,800 days</button><button class="${S.view === 'year' ? 'on' : ''}" data-act="view" data-v="year">First year</button></div>
+      <p>The shaded band is the <b>95% interval</b>. It widens as fewer patients stay at risk. R builds it on the log scale with Greenwood’s formula:</p>
+      <div class="fml" data-tex="\\exp\\!\\Big( \\log \\tip{S}{\\hat{S}(t)} \\pm \\tip{z}{1.96}\\, \\tip{se}{\\mathrm{se}} \\Big), \\qquad \\tip{se}{\\mathrm{se}}^{2} = \\sum_{\\tip{ti}{t_i} \\le \\tip{t}{t}} \\frac{\\tip{d}{d_i}}{\\tip{n}{n_i} (\\tip{n}{n_i} - \\tip{d}{d_i})}" data-plain="exp(log Ŝ ± 1.96 se), se² = Σ dᵢ / (nᵢ(nᵢ − dᵢ))"></div>
+      <div class="callout"><b>Median survival: ${K.median} days</b> (95% interval ${K.median_lower} to ${K.median_upper}): the first day the curve reaches 0.5. <b>One year:</b> Ŝ(365) = ${NAIVE.km.toFixed(3)}, between the two wrong answers of ${pct(NAIVE.drop)} and ${pct(NAIVE.alive)}.</div>
+      <p class="note">In <b>summary(km, censored = TRUE)</b> you will see more censored rows than the ${CENS_N} patients who left alive. Of its ${K.time.length} time points, ${SWITCH_ONLY} are transplant days when nobody died or left. A transplant ends a patient’s first row and starts a second, and survfit counts the end of the first row in n.censor. The patient stays at risk in the second row, so the curve does not change.</p>
+      <p class="note">This curve pools everyone. Whether a transplant helps is a different question: the lab’s Cox model asks it, with transplant as a variable that switches on partway through a patient’s line.</p>
+      <div class="row"><button class="btn ghost sm" data-act="replayWhole">Play again</button><a class="btn ghost sm" href="../multiple-testing/">← Multiple testing</a><a class="btn ghost sm" href="../">All explainers</a></div>`;
+  }
+  $('#ctrl').innerHTML = h;
+  if (window.MathTips) MathTips.render($('#ctrl'));
+}
+$('#ctrl').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const a = b.dataset.act, v = b.dataset.v;
+  if (a === 'go') { Sound.unlock(); setStage(v); }
+  else if (a === 'play' || a === 'replay') {
+    Sound.unlock(); S.followed = false; S.cursor = 0;
+    S.play = { t0: performance.now(), from: 0, to: TMAX, dur: 7000, done: () => { S.followed = true; S.reached = Math.max(S.reached, 2); Sound.complete(); renderAll(); } };
+    Sound.whoosh(0); renderAll();
+  }
+  else if (a === 'next') goDay(S.hk + 1);
+  else if (a === 'quiz') answerQuiz(+v);
+  else if (a === 'restartHand') { S.play = null; S.flash = null; S.hk = -1; S.quiz = null; S.wrong = null; S.cursor = 0; Sound.ui(); renderAll(); }
+  else if (a === 'view') { S.view = v; S.play = null; Sound.select(); if (S.cursor > (v === 'year' ? 400 : TMAX)) S.cursor = 365; S.cursor = Math.round(S.cursor); renderAll(); }
+  else if (a === 'replayWhole') { S.cursor = 0; S.play = { t0: performance.now(), from: 0, to: S.view === 'year' ? 400 : TMAX, dur: 6500, done: () => renderAll() }; Sound.whoosh(0); }
+});
+
+Sound.bindButtons({ music: '#musicBtn', sfx: '#soundBtn' });
+$('#resetBtn').addEventListener('click', () => { location.hash = ''; location.reload(); });
+window.addEventListener('hashchange', () => location.reload());     // a new deep link on an open page
+new ResizeObserver(resize).observe($('#stageB'));
+// deep links: #follow, #hand, #whole
+const k0 = ORDER.indexOf(location.hash.slice(1));
+if (k0 >= 1) { if (k0 >= 2) S.followed = true; S.reached = k0; setStage(ORDER[k0]); } else setStage('data');
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

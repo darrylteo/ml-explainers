@@ -9,8 +9,8 @@ Each explainer is one HTML file in `site/<name>/index.html`: no build step and n
 ## Run, test, deploy
 
 - Open any `index.html` directly in a browser, or serve the whole site with `npm install` then `npm run dev`.
-- `npm test` checks every number the clustering and PCA pages show against R (`tests/reference.json`) and every formula's symbol tooltips. It exits 1 on any mismatch.
-- `npm run reference` regenerates the JSON from `data/pollution.csv` (needs R with `jsonlite`). If you change the by-hand rows, change them in `tests/reference.R` and `site/shared/pollution.js` together.
+- `npm test` checks every number the clustering, PCA and Week 12 pages show against R (`tests/reference*.json`) and every formula's symbol tooltips. It exits 1 on any mismatch.
+- `npm run reference` regenerates the JSON from `data/` (needs R with `jsonlite` and `survival`). If you change the by-hand rows, change them in `tests/reference.R` and `site/shared/pollution.js` together.
 - `npm run deploy` uploads `site/` to Cloudflare as static assets only (`wrangler.jsonc`), so there is no Worker script and requests are free.
 
 ## Rules
