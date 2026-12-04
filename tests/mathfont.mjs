@@ -28,5 +28,25 @@ for (const p of PAGES) {
     if (hits) { fails++; console.log(`FAIL M ${p}:${n + 1}: ${[...new Set(hits)].join(' ')} as plain text: ${raw.trim().slice(0, 110)}`); }
   });
 }
-console.log(`maths font: ${checked} lines on ${PAGES.length} pages, ${fails} with plain-text maths`);
-process.exit(fails ? 1 : 0);
+// M2: inside a <script>, TeX written in a JS string needs its backslash doubled: '\alpha' is "alpha" and
+// '\times' starts with a tab, so the formula silently loses its symbols. Markup attributes take single backslashes.
+const TEX = 'alpha|beta|gamma|lambda|eta|mu|sigma|ell|le|ge|leq|geq|ne|approx|times|cdot|pm|frac|dfrac|tfrac|sqrt|sum|prod|bar|hat|tilde|text|mathrm|mathbf|left|right|quad|qquad|tip|min|max|log|exp|in|infty|begin|end|bigcup|Big';
+const SINGLE = new RegExp(`(^|[^\\\\])\\\\(${TEX})(?![a-zA-Z])`);
+let bad = 0;
+for (const p of PAGES) {
+  const src = fs.readFileSync(new URL(`../site/${p}/index.html`, import.meta.url), 'utf8'), lines = src.split('\n');
+  // tags bound to String.raw (const T = String.raw) keep single backslashes, as String.raw`…` does
+  const rawTags = ['String\\.raw', ...[...src.matchAll(/const (\w+) = String\.raw;/g)].map(m => m[1])];
+  const rawTpl = new RegExp(`(?:^|[^\\w.])(?:${rawTags.join('|')})\`[^\`]*\``, 'g');
+  let inScript = false;
+  lines.forEach((raw, n) => {
+    if (/<script(?![^>]*\bsrc=)[^>]*>/.test(raw)) inScript = true;
+    if (inScript) {
+      const s = raw.replace(/(^|[^:\\])\/\/.*$/, '$1').replace(rawTpl, ' '), m = s.match(SINGLE);
+      if (m) { bad++; console.log(`FAIL M2 ${p}:${n + 1}: \\${m[2]} has one backslash inside a script string: ${raw.trim().slice(0, 100)}`); }
+    }
+    if (/<\/script>/.test(raw)) inScript = false;
+  });
+}
+console.log(`maths font: ${checked} lines on ${PAGES.length} pages, ${fails} with plain-text maths, ${bad} script strings with a lost backslash`);
+process.exit(fails || bad ? 1 : 0);

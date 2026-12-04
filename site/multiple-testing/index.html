@@ -90,13 +90,17 @@ ul.bul li[data-link]{border-bottom:0}
 .hide{opacity:0;pointer-events:none}
 .gone{display:none!important}
 #intro{padding:20px 22px;overflow:auto}
-.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:0 0 16px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin:0 0 16px}
 .wcard{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(255,255,255,.03)}
 .wcard h3{margin:0 0 4px;font-size:17px}
 .wcard .ctl{font:700 12.5px var(--mono);margin:0 0 8px}
 .wcard p{margin:0 0 8px;font-size:14.5px;line-height:1.5;color:var(--muted)}
 .wcard p b{color:var(--ink)}
-.wcard .num{font:600 13.5px var(--mono);color:var(--ink)}
+.wcard dl{margin:0;font-size:14.5px;line-height:1.45}
+.wcard dt{font:700 12.5px var(--mono);color:var(--muted);margin:10px 0 2px}
+.wcard dd{margin:0;color:var(--ink)}
+.wcard dd a{color:var(--accent)}
+.wcard .num{font:600 13.5px var(--mono)}
 .src{font-size:13px;color:var(--muted);line-height:1.5;margin:10px 0 0}
 .src a{color:var(--accent)}
 @media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
@@ -885,9 +889,9 @@ function renderCtrl() {
         : `<p>Press <b>Reveal</b> to ring the drugs that really work (gold) and cross out false discoveries (red).</p>`}
       <div class="row"><button class="btn primary" data-act="go" data-v="which">Which rule when? →</button></div>`;
   } else if (st === 'which') {
-    h = kick('Step 6 · Which rule?') + `<h3>Which mistake costs more?</h3>
+    h = kick('Step 6 · Which rule?') + `<h3>Pick by the mistake that costs more</h3>
       <p>If one false claim is costly, control $P(V \\ge 1)$ with <b>Holm</b>. If you will follow up the hits and can live with a known share of false ones, control the FDR with <b>BH</b>.</p>
-      <div class="row"><a class="btn primary" href="../kaplan-meier/">Next: Kaplan–Meier →</a><a class="btn ghost sm" href="../">All explainers</a></div>`;
+      <div class="row"><a class="btn primary" href="../">All explainers</a></div>`;
   }
   $('#ctrl').innerHTML = h;
   if (window.MathTips) MathTips.render($('#ctrl'));
@@ -896,15 +900,30 @@ function renderCtrl() {
 // the summary step: what each rule controls, when to use it, and what it did on this page's data
 function renderWhich() {
   const lr = D.longrun[60], fund = mt => St.decide(FP, mt, .05).reject.map((x, i) => x ? FUND[i].manager : null).filter(Boolean).join(', ') || 'none';
-  const card = (mt, ctl, when, extra) => `<div class="wcard"><h3 style="color:${MCOL[mt]}">${METH[mt]}</h3><div class="ctl">${ctl}</div><p>${when}</p>
-    <p class="num">Managers rejected: ${fund(mt)}<br>Drugs (60 work): finds <span data-title="${METH[mt]}, 2,000 experiments" data-calc="\\text{average found} = ${lr[mt].found.toFixed(1)}, \\quad P(V \\ge 1) = ${(lr[mt].fwer * 100).toFixed(1)}\\%, \\quad \\text{FDR} = ${(lr[mt].fdr * 100).toFixed(1)}\\%">${lr[mt].found.toFixed(1)}</span> on average</p>${extra || ''}</div>`;
+  // every card answers the same four questions: when it is best, why, one real use, and what it did on this page
+  const card = (mt, ctl, o) => `<div class="wcard"><h3 style="color:${MCOL[mt]}">${METH[mt]}</h3><div class="ctl">${ctl}</div>
+    <dl><dt>Best when</dt><dd>${o.when}</dd><dt>Why</dt><dd>${o.why}</dd><dt>Used in</dt><dd>${o.ex}</dd>
+    <dt>On this page</dt><dd class="num">Managers: ${fund(mt)} · 60 real drugs: finds <span data-title="${METH[mt]}, 2,000 experiments" data-calc="\\text{average found} = ${lr[mt].found.toFixed(1)}, \\quad P(V \\ge 1) = ${(lr[mt].fwer * 100).toFixed(1)}\\%, \\quad \\text{FDR} = ${(lr[mt].fdr * 100).toFixed(1)}\\%">${lr[mt].found.toFixed(1)}</span></dd></dl></div>`;
+  const a = (href, t) => `<a href="${href}" target="_blank" rel="noopener">${t}</a>`;
   $('#intro').innerHTML = `<div class="wgrid">
-    ${card('holm', 'controls $P(V \\ge 1) \\le \\alpha$', 'Confirmatory claims, each acted on alone, where one false claim is costly. Same guarantee as Bonferroni and never fewer discoveries.')}
-    ${card('bonferroni', 'controls $P(V \\ge 1) \\le \\alpha$', 'When you need one cutoff for every test, or simultaneous confidence intervals. Otherwise Holm dominates it.')}
-    ${card('BH', 'controls $\\text{FDR} \\le q$', 'Screens of many tests whose hits get followed up: genes, voxels, drug candidates.', '<p>Needs independent or positively dependent tests; otherwise use Benjamini–Yekutieli, <code>p.adjust(p, "BY")</code>.</p>')}
-    ${card('none', 'controls nothing across tests', 'Only when exploring for ideas, and then say how many tests you ran. The dead salmon is what happens otherwise.')}
+    ${card('holm', 'controls $P(V \\ge 1) \\le \\alpha$', {
+      when: 'A few confirmatory tests, where even one false claim is costly.',
+      why: 'Same guarantee as Bonferroni, never fewer discoveries: each rejection relaxes the next line.',
+      ex: `Clinical trials with several primary endpoints: the FDA’s ${a('https://www.fda.gov/regulatory-information/search-fda-guidance-documents/multiple-endpoints-clinical-trials', 'multiple-endpoints guidance')} describes Holm’s procedure.` })}
+    ${card('bonferroni', 'controls $P(V \\ge 1) \\le \\alpha$', {
+      when: 'You need one fixed cutoff, set before seeing the data.',
+      why: 'One line, $\\alpha/m$, for every test, valid however the tests depend on each other.',
+      ex: `Genome-wide association studies: ${a('https://pmc.ncbi.nlm.nih.gov/articles/PMC4334751', 'genome-wide significance')} is $0.05 / 10^6 = 5 \\times 10^{-8}$.` })}
+    ${card('BH', 'controls $\\text{FDR} \\le q$', {
+      when: 'Screening many tests, when the hits will be checked again.',
+      why: 'It caps the share of false discoveries, so its line does not collapse as $m$ grows.',
+      ex: `Gene expression: the <code>padj</code> column of R’s ${a('https://bioconductor.org/packages/DESeq2', 'DESeq2')} is BH-adjusted, over thousands of genes.` })}
+    ${card('none', 'controls nothing across tests', {
+      when: 'Only one test decides the question, or you are only exploring.',
+      why: 'With one test there is nothing to correct. Exploring, say how many tests you ran.',
+      ex: 'A trial’s single pre-registered primary endpoint, tested at 0.05. Uncorrected, the dead salmon “responded”.' })}
   </div>
-  <p class="src">Holm (1979), <i>Scandinavian Journal of Statistics</i> 6: 65–70. Benjamini &amp; Hochberg (1995), <a href="https://doi.org/10.1111/j.2517-6161.1995.tb02031.x" target="_blank" rel="noopener">JRSS B 57: 289–300</a>. Benjamini &amp; Yekutieli (2001), <a href="https://doi.org/10.1214/aos/1013699998" target="_blank" rel="noopener">Annals of Statistics 29: 1165–1188</a>. Exploratory against confirmatory: <a href="https://www.stat.ethz.ch/education/semesters/ss2012/ams/slides/v8.2.pdf" target="_blank" rel="noopener">ETH Zürich lecture slides</a>.</p>`;
+  <p class="src">Holm (1979), <i>Scandinavian Journal of Statistics</i> 6: 65–70. Benjamini &amp; Hochberg (1995), ${a('https://doi.org/10.1111/j.2517-6161.1995.tb02031.x', 'JRSS B 57: 289–300')}. BH assumes independent or positively dependent tests; otherwise use Benjamini &amp; Yekutieli (2001), ${a('https://doi.org/10.1214/aos/1013699998', 'Annals of Statistics 29: 1165–1188')}, <code>p.adjust(p, "BY")</code>.</p>`;
   if (window.MathTips) MathTips.render($('#intro'));
 }
 

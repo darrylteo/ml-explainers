@@ -14,7 +14,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-web
 main{max-width:980px;margin:0 auto;padding:56px 20px 64px}
 .kicker{font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
 h1{background:linear-gradient(90deg,#7df3ff,#a78bfa 55%,#ff6fa8);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:clamp(32px,6vw,52px);letter-spacing:-.03em;margin:10px 0 10px;line-height:1.02}
-.lede{font-size:17px;color:var(--muted);max-width:560px;line-height:1.55;margin:0 0 36px}
+.lede{font-size:17px;color:var(--muted);max-width:560px;line-height:1.55;margin:0 0 24px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
 .card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
 .card:hover{transform:translateY(-3px);border-color:var(--accent)}
@@ -25,10 +25,25 @@ h1{background:linear-gradient(90deg,#7df3ff,#a78bfa 55%,#ff6fa8);-webkit-backgro
 .body p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.5;flex:1}
 .tags{display:flex;gap:6px;flex-wrap:wrap}
 .tags span{font:600 11px var(--mono);padding:3px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.search{display:flex;align-items:center;gap:10px;max-width:560px;margin:0 0 10px;padding:0 14px;height:48px;border-radius:14px;background:var(--surface);border:1px solid var(--line-strong);box-shadow:var(--shadow);transition:border-color .15s,box-shadow .15s}
+.search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(110,231,255,.18),var(--shadow)}
+.search svg{flex:none;width:18px;height:18px;stroke:var(--muted)}
+.search input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--ink);font:500 16px var(--sans);outline:none}
+.search input::placeholder{color:var(--muted);opacity:.8}
+.search input::-webkit-search-cancel-button{display:none}
+.search kbd{flex:none;font:700 12px var(--mono);color:var(--muted);border:1px solid var(--line-strong);border-radius:6px;padding:2px 7px}
+.search button{flex:none;border:0;background:none;color:var(--muted);font:600 13px var(--sans);cursor:pointer;padding:6px}
+.search button:hover{color:var(--accent)}
+@media (hover:none),(max-width:600px){.search kbd{display:none!important}}
+.hits{font:500 13px var(--mono);color:var(--muted);margin:0 0 22px;min-height:18px}
+.empty{grid-column:1/-1;padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line-strong);border-radius:18px;font-size:15px}
+mark{background:rgba(255,196,107,.28);color:inherit;border-radius:3px;padding:0 1px}
+.tmath{font:italic 15px KaTeX_Math,'Times New Roman',serif}
 footer{margin-top:48px;font-size:13px;color:var(--muted)}
 footer a{color:var(--accent)}
 .e{stroke:var(--muted);stroke-width:1.5;opacity:.6} .n{fill:var(--muted)} .p{fill:var(--pass)} .f{fill:var(--fail)} .a{fill:var(--accent)}
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <link rel="stylesheet" href="shared/cosmos.css">
 <script src="shared/fx.js" defer></script>
 </head>
@@ -38,6 +53,12 @@ footer a{color:var(--accent)}
   <div class="kicker">Interactive · build it yourself</div>
   <h1>ML Explainers</h1>
   <p class="lede">Hands-on animations for teaching machine learning and statistics. Work the first steps by hand on a small example, then watch the algorithm take over at full scale.</p>
+  <label class="search" for="q">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input type="search" id="q" placeholder="Search: PCA, survival, R…" aria-label="Search the explainers" autocomplete="off" spellcheck="false">
+    <button type="button" id="clear" hidden aria-label="Clear the search">Clear</button><kbd id="slash" title="Press / to search">/</kbd>
+  </label>
+  <p class="hits" id="count" aria-live="polite"></p>
   <div class="grid" id="grid"></div>
   <footer>Source on <a href="https://github.com/darrylteo/ml-explainers">GitHub</a>.</footer>
 </main>
@@ -54,7 +75,7 @@ const thumbs = {
     <circle class="n" cx="${x}" cy="40" r="6"/><circle class="p" cx="${x - 26}" cy="88" r="${8 - i * 2}"/><circle class="f" cx="${x + 26}" cy="88" r="${8 - i * 2}"/>
     ${i < 2 ? `<path class="e" d="M${x + 40} 64 L${x + 70} 64" marker-end="url(#ar)"/>` : ''}`).join('')}
     <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--muted)"/></marker></defs>
-    <text x="150" y="132" text-anchor="middle" style="font:600 12px var(--mono);fill:var(--muted)">+ η·f₁ + η·f₂ + η·f₃ …</text></svg>`,
+    <text x="150" y="132" text-anchor="middle" class="tmath" style="fill:var(--muted)">+ η·f₁ + η·f₂ + η·f₃ …</text></svg>`,
   hclust: `<svg viewBox="0 0 300 150">
     <path class="e" d="M40 128V104H64V128 M52 104V80H100V96 M88 128V96H112V128 M190 128V112H210V128 M230 128V112H250V128 M200 112V92H240V112 M76 80V46H220V92"/>
     ${[40, 64, 88, 112, 190, 210, 230, 250].map((x, i) => `<circle class="${i < 4 ? 'a' : 'f'}" cx="${x}" cy="128" r="5"/>`).join('')}
@@ -72,12 +93,12 @@ const thumbs = {
     <circle cx="150" cy="78" r="40" style="fill:none;stroke:var(--muted);stroke-dasharray:3 4;opacity:.6"/>
     <line x1="40" y1="136" x2="260" y2="20" style="stroke:#4dffb4;stroke-width:2;filter:drop-shadow(0 0 5px #4dffb4)"/>
     <line x1="150" y1="78" x2="185" y2="59" style="stroke:var(--accent);stroke-width:3"/><line x1="150" y1="78" x2="230" y2="36" style="stroke:#ff6fa8;stroke-width:2;stroke-dasharray:5 3"/>
-    <text x="262" y="42" text-anchor="end" style="font:700 11px var(--mono);fill:#4dffb4">A·v = λv</text></svg>`,
+    <text x="262" y="42" text-anchor="end" class="tmath" style="fill:#4dffb4">Av = λv</text></svg>`,
   multi: `<svg viewBox="0 0 300 150">
     <path d="M30 128 L30 112 L60 112 L60 98 L90 98 L90 86 L120 86 L120 76 L150 76 L150 68 L180 68 L180 61 L210 61 L210 55 L240 55 L240 50 L270 50" style="fill:none;stroke:var(--accent);stroke-width:2;filter:drop-shadow(0 0 5px var(--accent))"/>
     ${[[45, 120], [75, 106], [105, 78], [135, 84], [165, 46], [195, 36], [225, 28], [255, 22]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="5" class="${i < 4 ? 'p' : 'n'}" ${i < 4 ? 'style="filter:drop-shadow(0 0 4px #4dffb4)"' : ''}/>`).join('')}
     <circle cx="105" cy="78" r="10" style="fill:none;stroke:#ffc46b;stroke-dasharray:3 3"/>
-    <text x="270" y="140" text-anchor="end" style="font:700 11px var(--mono);fill:var(--accent)">q·j / m</text></svg>`,
+    <text x="270" y="140" text-anchor="end" class="tmath" style="fill:var(--accent)">(j / m) · q</text></svg>`,
   km: `<svg viewBox="0 0 300 150">
     <path d="M30 22 L30 22 L58 22 L58 40 L84 40 L84 58 L112 58 L112 70 L150 70 L150 84 L196 84 L196 96 L270 96" style="fill:none;stroke:#4dffb4;stroke-width:2.2;filter:drop-shadow(0 0 5px #4dffb4)"/>
     <path d="M30 22 L58 22 L58 30 L84 30 L84 44 L112 44 L112 54 L150 54 L150 66 L196 66 L196 76 L270 76 L270 116 L196 116 L196 108 L150 108 L150 98 L112 98 L112 86 L84 86 L84 70 L58 70 L58 52 L30 52 Z" style="fill:#4dffb4;opacity:.1"/>
@@ -86,33 +107,68 @@ const thumbs = {
     <text x="270" y="134" text-anchor="end" style="font:700 11px var(--mono);fill:#ffc46b">| censored</text></svg>`,
 };
 const EXPLAINERS = [
-  { href: 'random-forest/', title: 'Random Forest', thumb: 'forest',
+  { href: 'random-forest/', keys: 'randomForest decision tree bootstrap bagging Gini classification mode vote R', title: 'Random Forest', thumb: 'forest',
     text: 'Bootstrap a sample, choose splits from 2 random features, grow 500 trees, then drop a new row through all of them plinko-style and take the mode.',
     tags: ['classification', 'bagging', 'Gini'] },
-  { href: 'xgboost/', title: 'XGBoost', thumb: 'boost',
+  { href: 'xgboost/', keys: 'gradient boosting XGBRegressor learning rate eta residuals regression Python', title: 'XGBoost', thumb: 'boost',
     text: 'Start from the mean, build 3 trees on the residuals yourself, boost 97 more with the default settings, and watch an outlier get fitted. Predictions add up, plinko-style.',
     tags: ['regression', 'boosting', 'residuals'] },
-  { href: 'hierarchical-clustering/', title: 'Hierarchical clustering', thumb: 'hclust',
+  { href: 'hierarchical-clustering/', keys: 'hclust Ward cutree dendrogram clustering scale distance R Python', title: 'Hierarchical clustering', thumb: 'hclust',
     text: 'Merge 10 cities yourself by Ward’s rule, watch hclust merge all 60, cut the dendrogram with a laser, then see what skipping scale() does.',
     tags: ['unsupervised', 'ward.D2', 'dendrogram'] },
-  { href: 'pca/', title: 'PCA', thumb: 'pca',
+  { href: 'pca/', keys: 'principal components prcomp biplot dimension reduction variance loadings R Python', title: 'PCA', thumb: 'pca',
     text: 'Turn a screen between two suns until the planets’ shadows spread widest, find PC1, PC2 and PC3 in 3-D, then read a 16-column map as a landscape and guess where mystery cities sit.',
     tags: ['unsupervised', 'prcomp', 'biplot'] },
-  { href: 'eigenvectors/', title: 'Eigenvectors', thumb: 'eigen',
+  { href: 'eigenvectors/', keys: 'eigenvalue eigen linear algebra matrix covariance power iteration R Python', title: 'Eigenvectors', thumb: 'eigen',
     text: 'Watch a matrix stretch arrows, hunt for the ones it does not turn, see that their stretch is PCA’s spread, then push any arrow until it swings to PC1.',
     tags: ['linear algebra', 'eigen', 'power method'] },
-  { href: 'multiple-testing/', title: 'Multiple testing', thumb: 'multi',
+  { href: 'multiple-testing/', keys: 'Bonferroni Holm Benjamini Hochberg FDR FWER p-value p.adjust hypothesis test dead salmon false discovery R', title: 'Multiple testing', thumb: 'multi',
     text: 'Scan a dead salmon until it “thinks”, then correct for it: lower Bonferroni’s line, climb Holm’s staircase, walk down Benjamini–Hochberg’s ramp, and test 100 drugs.',
     tags: ['hypothesis tests', 'FWER', 'FDR'] },
-  { href: 'kaplan-meier/', title: 'Kaplan–Meier', thumb: 'km',
+  { href: 'kaplan-meier/', keys: 'Kaplan Meier survival survfit censoring censored Greenwood median hazard heart transplant R', title: 'Kaplan–Meier', thumb: 'km',
     text: 'Follow 103 heart-transplant patients, see why the censored ones break simple estimates, play the survival curve day by day, then read the median and one-year survival.',
     tags: ['survival', 'censoring', 'survfit'] },
 ];
-document.getElementById('grid').innerHTML = EXPLAINERS.map(e => `
+// search: every word must appear in the title, description, tags or keywords (case, accents and dashes ignored)
+const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[‐-―−]/g, '-').toLowerCase();
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const hay = e => fold([e.title, e.text, e.tags.join(' '), e.keys].join(' '));
+// wrap each matched word in <mark>; matching runs on the folded text, which keeps the same length as the original
+function mark(text, words) {
+  if (!words.length) return esc(text);
+  const f = fold(text), hit = new Array(text.length).fill(false);
+  if (f.length !== text.length) return esc(text);
+  words.forEach(w => { for (let i = f.indexOf(w); i >= 0; i = f.indexOf(w, i + 1)) for (let k = i; k < i + w.length; k++) hit[k] = true; });
+  let out = '', on = false;
+  for (let i = 0; i < text.length; i++) { if (hit[i] !== on) { out += on ? '</mark>' : '<mark>'; on = hit[i]; } out += esc(text[i]); }
+  return out + (on ? '</mark>' : '');
+}
+const q = document.getElementById('q'), grid = document.getElementById('grid'), count = document.getElementById('count'), clear = document.getElementById('clear');
+function render() {
+  const raw = q.value.trim(), words = fold(raw).split(/\s+/).filter(Boolean);
+  // a word of one or two letters ("R", "k") must be a whole word; longer words may be part of one ("surviv")
+  const has = (h, w) => w.length > 2 ? h.includes(w) : new RegExp(`(^|[^a-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`).test(h);
+  const shown = EXPLAINERS.filter(e => words.every(w => has(hay(e), w)));
+  grid.innerHTML = shown.length ? shown.map(e => `
   <a class="card" href="${e.href}">
     <div class="thumb">${thumbs[e.thumb]}</div>
-    <div class="body"><h2>${e.title}</h2><p>${e.text}</p><div class="tags">${e.tags.map(t => `<span>${t}</span>`).join('')}</div></div>
-  </a>`).join('');
+    <div class="body"><h2>${mark(e.title, words)}</h2><p>${mark(e.text, words)}</p><div class="tags">${e.tags.map(t => `<span>${mark(t, words)}</span>`).join('')}</div></div>
+  </a>`).join('') : `<div class="empty">No explainer matches “${esc(raw)}”. Try a method (PCA, Holm), a topic (survival, clustering) or a language (R, Python).</div>`;
+  count.textContent = words.length ? `${shown.length} of ${EXPLAINERS.length} explainers` : `${EXPLAINERS.length} explainers`;
+  clear.hidden = !raw; document.getElementById('slash').hidden = !!raw;
+  try { const u = new URL(location.href); if (raw) u.searchParams.set('q', raw); else u.searchParams.delete('q'); history.replaceState(null, '', u); } catch (err) {}
+}
+q.addEventListener('input', render);
+q.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { q.value = ''; render(); }
+  if (e.key === 'Enter') { const first = grid.querySelector('a.card'); if (first) location.href = first.href; }
+});
+clear.addEventListener('click', () => { q.value = ''; render(); q.focus(); });
+document.addEventListener('keydown', e => {          // "/" jumps to the search box, as on GitHub
+  if (e.key === '/' && document.activeElement !== q && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); q.focus(); q.select(); }
+});
+q.value = new URLSearchParams(location.search).get('q') || '';
+render();
 </script>
 </body>
 </html>

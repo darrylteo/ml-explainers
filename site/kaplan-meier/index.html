@@ -662,7 +662,7 @@ function renderCtrl() {
           ${cx(`$n = ${r1.n}$`, 'At risk on day 1', T`n = ${r1.n}`)} on day 1, ${cx(`$${Y365.n}$`, 'At risk on day 365', T`n = ${Y365.n}`)} on day 365, ${cx(`$${r1000.n}$`, 'At risk on day 1000', T`n = ${r1000.n}`)} on day 1000.</li>
         <li>This curve pools everyone. Whether a transplant helps is the lab’s Cox model, with transplant switching on partway through a patient’s line.</li>
       </ul>
-      <div class="row"><a class="btn ghost sm" href="../multiple-testing/">← Multiple testing</a><a class="btn ghost sm" href="../">All explainers</a></div>`;
+      <div class="row"><a class="btn ghost sm" href="../">All explainers</a></div>`;
   }
   $('#ctrl').innerHTML = h;
   if (window.MathTips) MathTips.render($('#ctrl'));
